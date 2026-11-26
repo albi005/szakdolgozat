@@ -218,6 +218,28 @@ Instead of the more traditional route of relying on an external message queue li
 
 === Background Task Implementation
 
-Background tasks are stored in the database as an implementation of the `BackgroundTask` abstract class using Entity Framework's table-per-hierarchy mapping [https://learn.microsoft.com/en-us/ef/core/modeling/inheritance#table-per-hierarchy-and-discriminator-configuration]: all background tasks are stored in the same database table, with the `Discriminator` column telling EF which concrete type a given row represents. The `BackgroundTaskManager` service then queries this table in a loop and sends the tasks to handlers.
+Background tasks are stored in the database in the form an implementation of the `BackgroundTask` abstract class using Entity Framework's table-per-hierarchy mapping [https://learn.microsoft.com/en-us/ef/core/modeling/inheritance#table-per-hierarchy-and-discriminator-configuration]: all background tasks are stored in the same database table, with the `Discriminator` column telling EF which concrete type a given row represents. The `BackgroundTaskManager` service then queries this table in a loop and sends the tasks to handlers.
 
-Handlers 
+Background task handlers are responsible for completing background tasks.
+
+```cs
+public interface IBackgroundTaskHandler<TBackgroundTask>
+   where TBackgroundTask : BackgroundTask
+{
+    Task Handle(List<TBackgroundTask> batch, CancellationToken cancellationToken);
+}
+```
+
+A background task and its handler is registered in `Programs.cs`:
+
+```cs
+builder.Services.AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
+    maxBatchCount: 3, maxTasksPerBatch: 100, handlesDeletion: false
+);
+```
+
+Certain tasks types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipient for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` set how many batches can be in-flight at a time, `maxBatchCount` specifies the maximum number of tasks in a single batch.
+
+Once a batch of tasks is completed, `BackgroundTaskManager` removes them from the database. As certain handlers update the StartSCH database, their DB row should ideally be removed as part of an atomic transaction. This is supported by setting the `handlesDeletion` parameter to `true`, after which the manager will not try to delete the DB row again, and instead assumes the handler has already deleted it.
+
+
