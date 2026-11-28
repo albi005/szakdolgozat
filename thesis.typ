@@ -2,7 +2,15 @@
 
 #set heading(numbering: "1.")
 
-= Development Environment
+= Introduction
+== The Problem
+As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to us.
+
+In this thesis I will showcase StartSCH, a project I have been working on for that last 2 years, that aims to improve on these issues.
+
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-dx
+
+= Technology <section-technology>
 
 == Web Framework
 
@@ -48,8 +56,6 @@ SQLite stores all of its data in a single file,
 
 As StartSCH uses the code-first mode of Entity Framework, database migrations can also be managed in C\# code. Migrations have to managed separately between Postgres and SQLite.
 
-
-
 == Security
 
 === Authentication: OpenID Connect
@@ -93,15 +99,6 @@ OpenTelemetry requires a number of services to be running in our cluster. These 
 There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector Prometheus, Loki, Grafana, and Loki. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
 
 While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
-
-= The Problem
-
-As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to us.
-
-= Implementation
-
-// Broken, will have to fix at some point
-// #mermaid(read("db-schema.mermaid"))
 
 == Model
 
@@ -163,6 +160,8 @@ classDiagram
 ")
 
 Users can subscribe to interests.
+
+= Backend <section-backend>
 
 == Modules
 
@@ -242,4 +241,20 @@ Certain tasks types can be optimized by executing them in batches. Currently Sta
 
 Once a batch of tasks is completed, `BackgroundTaskManager` removes them from the database. As certain handlers update the StartSCH database, their DB row should ideally be removed as part of an atomic transaction. This is supported by setting the `handlesDeletion` parameter to `true`, after which the manager will not try to delete the DB row again, and instead assumes the handler has already deleted it.
 
+= Security and Reliability <section-security-and-reliability>
 
+== Cross-site scripting (XSS)
+
+== Centralized Access Control
+
+== OpenID Connect (OIDC) Authentication
+- AuthSCH
+- User info endpoint
+
+= Developer Experience <section-dx>
+
+After contributing to numerous other projects made by students, the the most important issue I experienced is that setting up a developer environment with an IDE, running, and debugging the app sometimes takes more time than the actual, sometimes one-line change a contribution entails. Learning from this, StartSCH is designed to be as easy to get running on a new contributor's computer as possible. In this chapter I will showcase how it's possible to get a local version of StartSCH running by just installing a .NET SDK and a JavaScript package manager, then executing `dotnet run`.
+
+== 
+
+= Summary
