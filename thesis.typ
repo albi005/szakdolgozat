@@ -96,7 +96,7 @@ This setup instruments the whole app, including logs, metrics and traces. At run
 
 OpenTelemetry requires a number of services to be running in our cluster. These services are responsible for storing the telemetry data and making it available for human consumption. I wanted a comprehensive setup, that can be reused by our other apps.
 
-There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Grafana, and Loki. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
+There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
 
 While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
@@ -229,7 +229,7 @@ public interface IBackgroundTaskHandler<TBackgroundTask>
 }
 ```
 
-A background task and its handler is registered in `Programs.cs`:
+A background task and its handler is registered in `Program.cs`:
 
 ```cs
 builder.Services.AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
@@ -237,7 +237,7 @@ builder.Services.AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
 );
 ```
 
-Certain task types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipient for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` set how many batches can be in-flight at a time, `maxBatchCount` specifies the maximum number of tasks in a single batch.
+Certain task types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipients for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` sets how many batches can be in-flight at a time, `maxTasksPerBatch` specifies the maximum number of tasks in a single batch.
 
 Once a batch of tasks is completed, `BackgroundTaskManager` removes them from the database. As certain handlers update the StartSCH database, their DB row should ideally be removed as part of an atomic transaction. This is supported by setting the `handlesDeletion` parameter to `true`, after which the manager will not try to delete the DB row again, and instead assumes the handler has already deleted it.
 
@@ -253,8 +253,80 @@ Once a batch of tasks is completed, `BackgroundTaskManager` removes them from th
 
 = Developer Experience <section-dx>
 
-After contributing to numerous other projects made by students, the the most important issue I experienced is that setting up a developer environment with an IDE, running, and debugging the app sometimes takes more time than the actual, sometimes one-line change a contribution entails. Learning from this, StartSCH is designed to be as easy to get running on a new contributor's computer as possible. In this chapter I will showcase how it's possible to get a local version of StartSCH running by just installing a .NET SDK and a JavaScript package manager, then executing `dotnet run`.
+After contributing to numerous other projects made by students, the most important issue I experienced is that setting up a developer environment with an IDE, running, and debugging the app sometimes takes more time than the actual, sometimes one-line change a contribution entails. Learning from this, StartSCH is designed to be as easy to get running on a new contributor's computer as possible. In this chapter I will showcase how it's possible to get a local version of StartSCH running by just installing a .NET SDK and a JavaScript package manager, then executing `dotnet run`.
 
-== 
+== Setting up the SDK
+
+The most common issue I personally ran into when contributing to other projects is setting up the correct JDK (Java Development Kit) version, as installing multiple versions is not supported without pulling in other dependencies. As StartSCH is built on .NET, it requires setting up the .NET SDK (Software Development Kit), which contains all the necessary software needed to build and run a .NET app. Luckily .NET supports multiple SDK installations out of the box, while providing ample tooling to make working with them easy.
+
+The `global.json` file is used to specify the .NET SDK version needed to run the app. As of writing it looks like this for StartSCH:
+
+```json
+{
+    "sdk": {
+        "version": "10.0.300",
+        "rollForward": "latestMinor",
+        "allowPrerelease": false
+    }
+}
+```
+
+The above tells the `dotnet` command line interface (CLI) which SDKs a user should have to build StartSCH: at least 10.0.300, including newer minor versions, but not disallowing major version upgrades or pre-prelease, possibly unstable versions. If a contributor has the wrong SDK installed, running a `dotnet` CLI command explains the issue and guides them to documentation with additional help. This behavior can be easily tested using a Nix shell:
+
+```sh
+# Enter a Nix shell with only the .NET 9 SDK installed
+nix-shell -p dotnet-sdk_9
+# Go to the directory containing the server project
+cd ~/src/StartSCH/StartSch
+# Try to run the server
+dotnet run
+```
+
+This will produce the following error message:
+
+```
+The command could not be loaded, possibly because:
+  * You intended to execute a .NET application:
+      The application 'run' does not exist.
+  * You intended to execute a .NET SDK command:
+      A compatible .NET SDK was not found.
+
+Requested SDK version: 10.0.300
+global.json file: /home/albi/src/StartSCH/global.json
+
+Installed SDKs:
+9.0.321 [/nix/store/9mn5q0rnd8rh373ikjabvfkcfy5k2gvb-dotnet-sdk-9.0.321/share/dotnet/sdk]
+
+Install the [10.0.300] .NET SDK or update [/home/albi/src/StartSCH/global.json] to match an installed SDK.
+
+Learn about SDK resolution:
+https://aka.ms/dotnet/sdk-not-found
+```
+
+Kir-Dev recently had an event where we tried to get some new contributors onboarded to the project and one major issue that came up was with setting up the SDK. I initally attributed that to the Linux package manager they used, but as I found out when writing this section, the actual issue was caused by having `"rollForward": "latestMajor"` in `global.json` which configures `dotnet` to use the latest SDK version installed on a developer's computer. While building an app using a newer SDK is possible, running it still requires a runtime with a matching major version. Testing this was also made easy using Nix: I installed SDK 11, `dotnet build` worked, `dotnet run` did not.
+
+All modern versions of the `dotnet` CLI also include support for checking installed .NET versions by running `dotnet --info`.
+
+== JavaScript and CSS tooling
+
+To save contributors from having to remember to run it manually, Bun is integrated into the .NET build step by configuring MSBuild in `StartSch.csproj`:
+
+```xml
+<Target Name="BundleStaticAssets" BeforeTargets="ResolveProjectStaticWebAssets">
+    <Exec Command="bun install" />
+    <Exec Command="bun run build" Condition="'$(Configuration)' != 'Release'" />
+    <Exec Command="bun run build:prod" Condition="'$(Configuration)' == 'Release'" />
+    
+    <ItemGroup>
+        <Content Include="wwwroot\**\*.*" />
+    </ItemGroup>
+</Target>
+```
+
+The above installs NPM dependencies and transpiles JS and CSS code as part of the `dotnet` build step, switching between development and release configuration based on the existing .NET convention. `wwwroot` is a conventional directory in ASP.NET that stores static files served by the server. The `<Content>` build item is needed to trigger reading the `wwwroot` files again after the Bun build step, otherwise the build system won't pick up changes made by Bun, as they happen after the start of the build.
+
+== Setting up a Database
+
+The most common external service 
 
 = Summary
