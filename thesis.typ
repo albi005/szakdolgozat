@@ -3,8 +3,8 @@
 #set heading(numbering: "1.")
 
 = Introduction
-== The Problem
-As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to us.
+== Problem
+As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to me.
 
 In this thesis I will showcase StartSCH, a project I have been working on for that last 2 years, that aims to improve on these issues.
 
@@ -96,7 +96,7 @@ This setup instruments the whole app, including logs, metrics and traces. At run
 
 OpenTelemetry requires a number of services to be running in our cluster. These services are responsible for storing the telemetry data and making it available for human consumption. I wanted a comprehensive setup, that can be reused by our other apps.
 
-There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector Prometheus, Loki, Grafana, and Loki. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
+There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Grafana, and Loki. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
 
 While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
@@ -237,7 +237,7 @@ builder.Services.AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
 );
 ```
 
-Certain tasks types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipient for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` set how many batches can be in-flight at a time, `maxBatchCount` specifies the maximum number of tasks in a single batch.
+Certain task types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipient for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` set how many batches can be in-flight at a time, `maxBatchCount` specifies the maximum number of tasks in a single batch.
 
 Once a batch of tasks is completed, `BackgroundTaskManager` removes them from the database. As certain handlers update the StartSCH database, their DB row should ideally be removed as part of an atomic transaction. This is supported by setting the `handlesDeletion` parameter to `true`, after which the manager will not try to delete the DB row again, and instead assumes the handler has already deleted it.
 
