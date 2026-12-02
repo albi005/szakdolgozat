@@ -343,6 +343,10 @@ The development authentication page also allows new contributors to forego acqui
 
 While the database and identity provider credential setup took the most effort to create a fallback for, it might still be worth to note that StartSCH also works without configuring Kir-Mail or Web Push credentials:
 - As Kir-Mail is just an implementation of the `IEmailService` interface, when it's not configured, a simple `NoopEmailService` is registered instead of it, which logs the number of emails it was supposed to send.
-- Web Push only requires configuring VAPID (Voluntary Application Server Identification) [https://www.rfc-editor.org/info/rfc8292/] credentials which are only required by certain browsers [cite: https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe] and can therefore be left as empty in which case the user's browser will just reject when attempting to subscribe to push notifications.
+- Web Push only requires configuring VAPID (Voluntary Application Server Identification) [https://www.rfc-editor.org/info/rfc8292/] credentials which are only required by certain browsers [cite: https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe] and can therefore be left as empty, in which case the user's browser will just reject when attempting to subscribe to push notifications.
+
+== Most Modules are Disabled in Development
+
+To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with quick restarts common in development putting needless load on external services StartSCH interacts. The reason Pincér is the only enabled module is that it has explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
 
 = Summary
