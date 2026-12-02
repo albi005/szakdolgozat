@@ -327,6 +327,22 @@ The above installs NPM dependencies and transpiles JS and CSS code as part of th
 
 == Setting up a Database
 
-The most common external service 
+The most common external service our apps rely on is a database, which in turn is the second biggest blocker for contributors. The biggest issue is installing a the database software and configuring it to accept connections from our app and configuring our app to connect to it. To solve this, StartSCH is supports SQLite as a database service in addition to PostgreSQL. This is possible partly because of Entity Framework and also because of the two systems using standard SQL.
+
+When a new contributor first runs `dotnet run` without configuring a database connection, StartSCH will create a SQLite database and use it. Additionally migrations are applied automatically on startup, freeing up the contributor from having to worry about it.
+
+== Development Authentication
+
+Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to priviliged users, in development contributors need to be able to try out certain functionality gated by authorization. To ... this, when the ASP.NET runtime environment [https://learn.microsoft.com/en-us/aspnet/core/fundamentals/environments] is set to `Development`, a development authentication page is available that can be used get access to 5 sample pages.
+
+[image of `/authentication/dev`]
+
+The development authentication page also allows new contributors to forego acquiring an AuthSCH credential and can just use the development authentication instead, saving them even more time and effort.
+
+== Email and Push Notification Configuration
+
+While the database and identity provider credential setup took the most effort to create a fallback for, it might still be worth to note that StartSCH also works without configuring Kir-Mail or Web Push credentials:
+- As Kir-Mail is just an implementation of the `IEmailService` interface, when it's not configured, a simple `NoopEmailService` is registered instead of it, which logs the number of emails it was supposed to send.
+- Web Push only requires configuring VAPID (Voluntary Application Server Identification) [https://www.rfc-editor.org/info/rfc8292/] credentials which are only required by certain browsers [cite: https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe] and can therefore be left as empty in which case the user's browser will just reject when attempting to subscribe to push notifications.
 
 = Summary
