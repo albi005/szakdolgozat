@@ -16,11 +16,17 @@ In @section-technology I will give a brief overview of each of the languages, fr
 
 StartSCH is built on the ASP.NET Core web framework developed by Microsoft.
 
-=== ASP.NET Core
-
-=== Blazor
-
-Blazor is
+== .NET
+== ASP.NET Core
+== Blazor
+== Lit
+== TypeScript
+== Bun
+== Entity Framework Core
+== PostgreSQL
+== SQLite
+== Web Push
+== OpenID Connect
 
 == Client-side JavaScript and CSS
 
