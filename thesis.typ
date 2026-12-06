@@ -8,7 +8,7 @@ As a university student, a common problem I face is keeping up with all the news
 
 In this thesis I will showcase StartSCH, a project I have been working on for that last 2 years, that aims to improve on these issues.
 
-In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-dx
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-frontend I will showcase how the app is presented to the user, in @section-dx
 
 = Technology <section-technology>
 
@@ -252,9 +252,23 @@ Certain task types can be optimized by executing them in batches. Currently Star
 
 Once a batch of tasks is completed, `BackgroundTaskManager` removes them from the database. As certain handlers update the StartSCH database, their DB row should ideally be removed as part of an atomic transaction. This is supported by setting the `handlesDeletion` parameter to `true`, after which the manager will not try to delete the DB row again, and instead assumes the handler has already deleted it.
 
+= Frontend <section-frontend>
+
+StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render-modes: static server-side rendering the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
+
+== Static Rendering on Public Pages
+
+Commonly used pages, reachable without loggin in, such as the home page, event or post pages, or the explore page use Blazor's static server-side rendering (static SSR) mode. This enables them to work as classic, multi-page application (MPA) pages, where the server only sends HTML to the client and all interactions happen through HTML's built-in functions, such as navigation by clicking `<a>` links, submitting `<form>`s, or through simple JavaScript code. As certain interactions still require a significant amount of logic, we complement this mode with lightweight web components built using the Lit library.
+
+...
+
+== Interactive Server-Rendering on Admin Pages
+
+Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where 
+
 = Security and Reliability <section-security-and-reliability>
 
-== Cross-Site Scripting (XSS) Mitigation(?) and HTML-Markdown conversion
+== Cross-Site Scripting (XSS) Mitigation(?) and Markdown to HTML Conversion
 
 Quite a few entities on StartSCH contain HTML content: posts have an excerpt and content, events have a description. These pieces of information may come from external websites through syncing done by modules or may be written by the users of StartSCH in the editor pages. Neither of these two sources are validated by a human before being shown on StartSCH, which exposes StartSCH users to cross-site scripting attacks, where a malicious actor can run their own code in the user's browser by injecting malicious HTML code into these sources. To counteract this, StartSCH runs external HTML content through comprehensive HTML sanitization using open-source libraries, before showing it to the user.
 
@@ -491,4 +505,4 @@ To speed up startup in development, modules other than SCH-Pincér are disabled 
 
 = AI usage
 
-The personal calendar on-disk cache encryption cryptography was designed with the help of LLMs: the design was created with the help of Gemini 3 Pro in AI studio and the implementation was created using DeepSeek V4 using OpenCode.
+The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
