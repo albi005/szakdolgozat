@@ -28,9 +28,9 @@
   abstract-en: include "frontmatter/abstract-en.typ",
 
   // Front-matter page numbering:
+  //   false -> continuous Arabic page numbers starting at Összefoglaló (AUT Word convention)
   //   true  -> Roman (i, ii) for Összefoglaló/Abstract, Arabic starting at 1 for Introduction
-  //   false -> continuous Arabic page numbers starting at Összefoglaló
-  roman-frontmatter: true,
+  roman-frontmatter: false,
 
   // Optional back-matter lists (AUT template recommends omitting unless needed):
   show-list-of-figures: false,
