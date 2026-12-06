@@ -22,6 +22,9 @@ StartSCH is built on the ASP.NET Core web framework developed by Microsoft.
 == Lit
 == TypeScript
 == Bun
+The cutting edge of the JavaScript ecosystem, one of the fastest JavaScript package managers.
+
+[benchmarks from bun.sh]
 == Entity Framework Core
 == PostgreSQL
 == SQLite
@@ -68,6 +71,8 @@ As StartSCH uses the code-first mode of Entity Framework, database migrations ca
 
 For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
 
+=== 
+
 == Production Deployment: Kubernetes
 
 The production version of StartSCH is deployed using Kubernetes. Below I'll explain why it was necessary and how StartSCH utilizes it to improve the developer experience, monitoring and reliability.
@@ -106,7 +111,7 @@ There are all-in-one solutions for telemetry, for example SigNoz [link], but tho
 
 While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
-== Model
+== Model <section-model>
 
 The core entity types of StartSCH are Events, Posts, Categories, Pages and Interests:
 
@@ -249,13 +254,88 @@ Once a batch of tasks is completed, `BackgroundTaskManager` removes them from th
 
 = Security and Reliability <section-security-and-reliability>
 
-== Cross-site scripting (XSS)
+== Cross-Site Scripting (XSS) Mitigation(?) and HTML-Markdown conversion
 
-== Centralized Access Control
+Quite a few entities on StartSCH contain HTML content: posts have an excerpt and content, events have a description. These pieces of information may come from external websites through syncing done by modules or may be written by the users of StartSCH in the editor pages. Neither of these two sources are validated by a human before being shown on StartSCH, which exposes StartSCH users to cross-site scripting attacks, where a malicious actor can run their own code in the user's browser by injecting malicious HTML code into these sources. To counteract this, StartSCH runs external HTML content through comprehensive HTML sanitization using open-source libraries, before showing it to the user.
+
+HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to remove formatting from HTML content. ... these responsibilities into a single class ensures that displaying Markdown without applying sanitization is not possible.
+
+// IDEA: this thesis will likely be the basis for StartSCH's public documentation, we could include links to GH issues as comments and turn them into links when converting to docs ???????
+
+== Authorization
+
+The first implementation of authorization in StartSCH relied on ASP.NET's resource-based authorization [https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resource-based], but as authorization rules in StartSCH evolved, implementing the access control rules outlined in @section-model ... with a lot of repetition scattered across the codebase ... it became obvious that it wouldn't scale.
+
+In my opinion, the biggest issue with ASP.NET's built-in authorization was that it was designed for HTTP REST API-based usage, where a single request either reads or modifies a single resource. When an API controller method wants to check authorization, it invokes ```cs IAuthorizationService.AuthorizeAsync(ClaimsPrincipal user, object resource, IAuthorizationRequirement requirement)``` with the currently authenticated user (represented as a `ClaimsPrincipal` using its claims), a resource the user is trying to access, and a requirement representing the operation to authorize. All registered `IAuthorizationHandler`s are then invoked and if any of them succeed the authorization request succeeds. When trying to use this on a Blazor page to decide whether edit buttons should be shown on a post, this turned into $"numberOfAuthorizationHandlers" * "numberOfPostsOnPage"$ operations, made worse by certain handlers making database requests. While caching could be used to work around some database requests, it can't alleviate all of them.
+
+To solve this I moved all authorization logic into a central `AuthorizationService` class:
+
+```cs
+public class AuthorizationService(IHttpContextAccessor httpContextAccessor)
+{
+    public FrozenSet<int> AdministeredPageIds => field ??=
+        httpContextAccessor.HttpContext!.User.Claims
+            .Where(c => c.Type == Constants.StartSchPageAdminClaim)
+            .Select(c => int.Parse(c.Value))
+            .ToFrozenSet();
+
+    private bool CanAdminister(Category category)
+    {
+        return AdministeredPageIds.Contains(category.PageId);
+    }
+
+    private bool CanAdministerAnyCategories(IEventNode node)
+    {
+        return node.Categories.Any(CanAdminister);
+    }
+
+    ...
+}
+```
+
+This allows us to verify all access control logic in a single place and opens up a significant efficiency optimizations not possible with ASP.NET's authorization. 
+
+An example of the new possibilities is the ability to define access control rules as Entity Framework queries. This allows us to push authorization to the database level, which lets the database skip returning rows we know can't show up in response, while also keeping all logic in C\# and in a single file. The following example method takes a reference to the `Posts` database table and the current time, then applies a filter to only return rows the user is authorized to see.
+
+```cs
+public IQueryable<Post> WhereUserCanRead(
+    IQueryable<Post> posts, Instant currentInstant)
+{
+    return posts.Where(p =>
+        p.Published < currentInstant
+        || p.Categories.Any(c => AdministeredPageIds.Contains(c.PageId))
+    );
+}
+```
+
+The above EF query gets translated to the following SQL:
+
+// TODO: SQL of the above EF
 
 == OpenID Connect (OIDC) Authentication
+// not sure if these should be here.
 - AuthSCH
 - User info endpoint
+
+
+== Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
+
+While working on a module for syncing content from the website of VIK HK (the Student Representatives(?) at the Faculty of Electrical Engineering and Informatics), https://vik.hk, I ran into an issue where certain requests sometimes took about a minute to return. After some investigation, I noticed that while `vik.hk` had DNS AAAA records, it wasn't actually listening for traffic on that address. This turned out to be a common issue with IPv4/IPv6 dual-stack services and is handled by browsers using a protocol called Happy Eyeballs defined in RFC.... While Happy Eyeballs is supposed to make loading sites faster by sending requests across both IPv4 and IPv6 transports in parallel and keeping whichever connection returns faster, it ... also handles issues like this.
+
+- https://www.rfc-editor.org/rfc/rfc6555
+- https://www.rfc-editor.org/rfc/rfc8305
+
+Unfortunately ASP.NET Core does not implement the Happy Eyeballs protocol
+- https://slugcat.systems/post/24-06-16-ipv6-is-hard-happy-eyeballs-dotnet-httpclient/
+- https://github.com/dotnet/runtime/issues/26177 - Consider using Happy Eyeballs or similar in SocketsHttpHandler
+- https://github.com/dotnet/runtime/issues/87932
+- https://github.com/dotnet/runtime/issues/117548
+
+After searching around for C\# implementations of Happy Eyeballs, none of them were comprehensive enough for my liking, so I decided to create my own based on them that aims to be closer to the one specified in the latter RFC.
+
+My Happy Eyeballs implementation is based on RFC8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms ... if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
+
+[diagram here?]
 
 = Developer Experience <section-dx>
 
