@@ -337,6 +337,58 @@ My Happy Eyeballs implementation is based on RFC8305, implementing it as closely
 
 [diagram here?]
 
+== Encrypting Users' Sensitive Calendar Data
+
+StartSCH aims to store as little personally indentifiable information (PII) as possible, but the personal calendar editor feature requires working with the calendars of users, which if leaked could reveal a user's schedule. To guarantee that this does not happen, no plain calendar data is ever stored on disk by StartSCH: it's either only kept in memory or stored encrypted on the disk. This is made possible by storing the encryption key in the URL Google Calendar polls.
+
+=== Encrypted On-Disk Caching for iCalendar Data
+
+After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day. [source: https://etk.bme.hu, "Neptun operating time" in the sidebar] StartSCH originally handled this by returning an empty calendar for it, which obviously resulted in Google Calendar clearing all events. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
+
+Solving this requires persisting events in StartSCH, so that when a source returns an error, StartSCH can return cached events to Google Calendar. A number of issues came up when I tried to solve this:
+- if we persist events in RAM, a server restart clears the cache and any requests run into the original issue
+- to solve a restart clearing the cache, we could persist it on disk, but that requires encryption
+- to not waste the resources of the calendar source services, 
+
+The solution I came up with is the following: derive the encryption key from the request URL and use it to encrypt calendar contents before storing it on disk. This way the only way to recover a calendar's contents given access to the StartSCH database is to know its URL. As knowing the URL already provides access to the calendar, this was a sensible compromise.
+
+After each `.ics` request:
+1. Take the URL and the resulting iCalendar data.
+2. Derive two keys from the URL using a SHA256-based key-derivation function using different purposes: one key stored in the database and used as the lookup key for the cache, and another one used to encrypt the iCalendar data.
+3. Compress the the iCalendar data using deflate.
+4. Encrypt the compressed iCalendar data using AES-GCM.
+5. Store the the lookup key (`UrlHash`) and the encrypted data (`Data`, `Nonce`, and `Tag`) in the database in the following table:
+
+```cs
+public class CachedIcsResponse
+{
+    public int Id { get; set; }
+    public byte[] UrlHash { get; set; } = null!;
+    public Instant UpdatedAt { get; set; }
+    public byte[] Data { get; set; } = null!;
+    public byte[] Nonce { get; set; } = null!;
+    public byte[] Tag { get; set; } = null!;
+}
+```
+
+All crypto logic for the on-disk calendar cache is implemented in the `CachedIcsCrypto` class:
+
+```cs
+public static class CachedIcsCrypto
+{
+    public static byte[] DeriveLookupHash(string url) {...}
+    public static (byte[] data, byte[] nonce, byte[] tag) Encrypt(
+        string url, string ics
+    ) {...}
+    public static string Decrypt(
+        string url, byte[] data, byte[] nonce, byte[] tag
+    ) {...}
+    ...
+}
+```
+
+`DeriveLookupHash` turns an `.ics` URL into a hash that is used as the key in the database, `Encrypt` compresses and encrypt iCalendar data, `Decrypt` decrypts and decompresses.
+
 = Developer Experience <section-dx>
 
 After contributing to numerous other projects made by students, the most important issue I experienced is that setting up a developer environment with an IDE, running, and debugging the app sometimes takes more time than the actual, sometimes one-line change a contribution entails. Learning from this, StartSCH is designed to be as easy to get running on a new contributor's computer as possible. In this chapter I will showcase how it's possible to get a local version of StartSCH running by just installing a .NET SDK and a JavaScript package manager, then executing `dotnet run`.
@@ -433,6 +485,10 @@ While the database and identity provider credential setup took the most effort t
 
 == Most Modules are Disabled in Development
 
-To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with quick restarts common in development putting needless load on external services StartSCH interacts. The reason Pincér is the only enabled module is that it has explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
+To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with the quick restarts common in development putting needless load on external services StartSCH interacts. The reason Pincér is the only enabled module is that it has explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
 
 = Summary
+
+= AI usage
+
+The personal calendar on-disk cache encryption cryptography was designed with the help of LLMs: the design was created with the help of Gemini 3 Pro in AI studio and the implementation was created using DeepSeek V4 using OpenCode.
