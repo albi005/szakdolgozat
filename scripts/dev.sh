@@ -18,7 +18,7 @@ done
 # The reader needs a PDF to open; build once on a fresh checkout before the
 # watcher takes over. sioyek reloads the file on its own afterwards.
 if [[ ! -f thesis.pdf ]]; then
-  typst compile thesis.typ thesis.pdf
+  typst compile main.typ thesis.pdf
 fi
 
 READER_PID=""
@@ -39,16 +39,16 @@ TERM_BIN="${TERMINAL:-alacritty}"
 if command -v "$TERM_BIN" >/dev/null 2>&1; then
   case "$(basename "$TERM_BIN")" in
   kitty)
-    "$TERM_BIN" --title "typst watch" --class typst-watch typst watch thesis.typ thesis.pdf &
+    "$TERM_BIN" --title "typst watch" --class typst-watch typst watch main.typ thesis.pdf &
     ;;
   foot)
-    "$TERM_BIN" -T "typst watch" -a typst-watch -e typst watch thesis.typ thesis.pdf &
+    "$TERM_BIN" -T "typst watch" -a typst-watch -e typst watch main.typ thesis.pdf &
     ;;
   wezterm)
-    "$TERM_BIN" start --class typst-watch -- typst watch thesis.typ thesis.pdf &
+    "$TERM_BIN" start --class typst-watch -- typst watch main.typ thesis.pdf &
     ;;
   *)
-    "$TERM_BIN" --title "typst watch" --class typst-watch -e typst watch thesis.typ thesis.pdf &
+    "$TERM_BIN" --title "typst watch" --class typst-watch -e typst watch main.typ thesis.pdf &
     ;;
   esac
   WATCH_PID=$!
@@ -57,7 +57,7 @@ else
   LOG="$ROOT/.sync/typst-watch.log"
   mkdir -p "$ROOT/.sync"
   echo "No terminal emulator (\$TERMINAL=$TERM_BIN); logging to $LOG" >&2
-  typst watch thesis.typ thesis.pdf >"$LOG" 2>&1 &
+  typst watch main.typ thesis.pdf >"$LOG" 2>&1 &
   WATCH_PID=$!
 fi
 
