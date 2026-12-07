@@ -8,8 +8,7 @@
 #import "template.typ": aut-thesis
 
 #show: aut-thesis.with(
-  // TODO: Cseréld ki a Feladatkiíráson szereplő pontos hivatalos magyar címre
-  title: "Automatikus hír- és eseménygyűjtő webalkalmazás fejlesztése",
+  title: "Automatikus hír- és eseményaggregátor webalkalmazás fejlesztése",
   author: "Ragány-Németh Albert",
   supervisor: "Albert István",
   thesis-type-acc: "szakdolgozatot",
