@@ -256,15 +256,38 @@ Once a batch of tasks is completed, `BackgroundTaskManager` removes them from th
 
 StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render-modes: static server-side rendering the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
 
-== Static Rendering on Public Pages
+== Static Server-Side Rendering on Public Pages
 
 Commonly used pages, reachable without loggin in, such as the home page, event or post pages, or the explore page use Blazor's static server-side rendering (static SSR) mode. This enables them to work as classic, multi-page application (MPA) pages, where the server only sends HTML to the client and all interactions happen through HTML's built-in functions, such as navigation by clicking `<a>` links, submitting `<form>`s, or through simple JavaScript code. As certain interactions still require a significant amount of logic, we complement this mode with lightweight web components built using the Lit library.
 
+... // continue
+
+== Interactive Server-Side Rendering on Admin Pages
+
+Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
+
 ...
 
-== Interactive Server-Rendering on Admin Pages
+== Interactive WebAssembly Rendering in the Calendar Editor
 
-Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where 
+The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
+
+== Enabling Instant Back and Forward Navigation in the Browser
+
+While Blazor was initally only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recenly gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overriden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation, when clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
+
+As StartSCH relies heavily on full-page navigation, I quickly noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
+
+- https://developer.mozilla.org/en-US/docs/Glossary/bfcache
+- https://web.dev/articles/bfcache
+
+ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't using the bfcache. This was also confirmed by the bfcache debug page in Chrome DevTools:
+
+[pic of bfcache page in chrome devtools]
+
+Once I had that, I went on to investigate why ASP.NET was doing that. Unfortunately, it is not a documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
+
+// CONTINUE HERE
 
 = Security and Reliability <section-security-and-reliability>
 
