@@ -1,6 +1,7 @@
 .sync/
 review/
 *.pdf
+!assets/bme_logo.pdf
 *.html
 __pycache__/
 .direnv/

@@ -20,19 +20,40 @@ nix develop
 make init        # OneDrive login (browser) + reachability check
 ```
 
-## Editing
+## Editing & PDF Styling
 
 ```sh
 nix develop
-make dev
+make dev     # helix on thesis.typ + typst watch main.typ -> thesis.pdf + sioyek
+make pdf     # one-shot compile main.typ -> thesis.pdf
 ```
 
-`make dev` opens helix with `thesis.typ` here, `typst watch` in a new terminal
-window (title `typst watch`, window class `typst-watch`), and sioyek in the
-background. The watcher window is a normal window, so you can park it on
-another Hyprland workspace. Save and the PDF rebuilds and reloads; the watcher
-window shows the full Typst errors. Quitting helix closes the watcher window
-and the reader. It uses `$TERMINAL` (falling back to alacritty); with no
+`thesis.typ` stays free of front/back matter boilerplate so OneDrive DOCX sync
+and `scripts/compare.py` continue to work unchanged. The BME VIK AUT PDF styling
+wraps `thesis.typ` from `main.typ` + `template.typ`:
+
+- `main.typ` — thesis metadata (title, author, supervisor, year), front/back
+  matter configuration, and `#include "thesis.typ"`
+- `template.typ` — official BME VIK AUT layout (A4 single-sided, 35 mm left /
+  25 mm other margins, 12 pt Times New Roman with `TeX Gyre Termes` /
+  `Liberation Serif` Nix fallbacks, 1.5× line spacing, title page, ToC, Student
+  Declaration, IEEE bibliography, Appendix Generative AI Declaration table)
+- `frontmatter/abstract-hu.typ` & `frontmatter/abstract-en.typ` — Hungarian
+  *Összefoglaló* and English *Abstract* (replace the TODO placeholders before
+  submission)
+- `assets/bme_logo.pdf` — vector BME logo for the title page; drop the approved
+  `feladatkiiras.pdf` from `https://diplomaterv.vik.bme.hu/` into `assets/` and
+  set `task-description-file: "assets/feladatkiiras.pdf"` in `main.typ` before
+  submission
+- `references.bib` — IEEE bibliography entries (cited via `@key` in
+  `thesis.typ`; the References chapter appears automatically once cited)
+
+`make dev` opens helix with `thesis.typ` here, `typst watch main.typ thesis.pdf`
+in a new terminal window (title `typst watch`, window class `typst-watch`), and
+sioyek in the background. The watcher window is a normal window, so you can park
+it on another Hyprland workspace. Save and the PDF rebuilds and reloads; the
+watcher window shows the full Typst errors. Quitting helix closes the watcher
+window and the reader. It uses `$TERMINAL` (falling back to alacritty); with no
 terminal emulator it logs to `.sync/typst-watch.log` instead.
 
 ## The three flows
@@ -121,13 +142,17 @@ edits.
 
 ## Repo contents
 
-- `thesis.typ` — thesis content
-- `scripts/` — sync tooling (`compare.py` gate, `docx_tag.py` marker,
+- `thesis.typ` — thesis body content (source of truth for DOCX sync)
+- `main.typ` & `template.typ` — BME VIK AUT BSc thesis PDF wrapper and styling
+- `frontmatter/` — Hungarian `Összefoglaló` and English `Abstract`
+- `assets/` — vector BME logo (`bme_logo.pdf`) and optional Task Description PDF
+- `references.bib` — IEEE bibliography entries
+- `scripts/` — sync & build tooling (`compare.py` gate, `docx_tag.py` marker,
   `docx_md.lua` pandoc filter for Word code listings, `diagram.py` renders
-  figures to SVG and embeds them in the DOCX)
+  figures to PNG and embeds them in the DOCX, `pdf.sh` / `dev.sh`)
 - `AGENTS.md` — the agent procedure for the three flows
 - `opencode.json` — `docx-mcp` configuration
-- `flake.nix` — pinned `nixpkgs-unstable` dev shell
+- `flake.nix` — pinned `nixpkgs-unstable` dev shell (includes fallback fonts)
 - `.env` — OneDrive target (not sensitive)
 
 The DOCX is deliberately not in git. Its history lives in OneDrive, and its
