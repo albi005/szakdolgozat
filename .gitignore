@@ -2,6 +2,7 @@
 review/
 *.pdf
 !assets/bme_logo.pdf
+!assets/feladatkiiras.pdf
 *.html
 __pycache__/
 .direnv/

@@ -20,9 +20,8 @@
   declaration-date: "2026. december ...",
   logo: "assets/bme_logo.pdf",
 
-  // Replace with "assets/feladatkiiras.pdf" (or PNG) downloaded from
-  // https://diplomaterv.vik.bme.hu/ before final submission:
-  task-description-file: none,
+  // Approved Task Description downloaded from https://diplomaterv.vik.bme.hu/
+  task-description-file: "assets/feladatkiiras.pdf",
 
   abstract-hu: include "frontmatter/abstract-hu.typ",
   abstract-en: include "frontmatter/abstract-en.typ",
