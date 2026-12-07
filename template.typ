@@ -402,7 +402,7 @@
     set text(lang: "hu")
     heading(level: 1, numbering: none, outlined: false)[Tartalomjegyzék]
 
-    set par(first-line-indent: 0pt, leading: 0.65em, spacing: 0pt, justify: false)
+    set par(first-line-indent: 0pt, leading: 0.9em, spacing: 0pt, justify: false)
 
     show outline.entry: it => {
       let el = it.element
@@ -421,7 +421,7 @@
       let styled-page = if it.level == 1 { strong(it.page()) } else { it.page() }
 
       block(
-        above: if it.level == 1 { 7pt } else { 3pt },
+        above: if it.level == 1 { 1.05em } else { 0.85em },
         below: 0pt,
         link(
           el.location(),
