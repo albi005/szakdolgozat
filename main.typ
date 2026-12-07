@@ -8,16 +8,17 @@
 #import "template.typ": aut-thesis
 
 #show: aut-thesis.with(
-  title: "Development of an Automatic News and Event Aggregator Web Application",
-  author: "Albert Ragány-Németh",
-  supervisor: "István Albert",
-  thesis-type: "Bachelor's Thesis",
-  university: "Budapest University of Technology and Economics",
-  faculty: "Faculty of Electrical Engineering and Informatics",
-  department: "Department of Automation and Applied Informatics",
+  // TODO: Cseréld ki a Feladatkiíráson szereplő pontos hivatalos magyar címre
+  title: "Automatikus hír- és eseménygyűjtő webalkalmazás fejlesztése",
+  author: "Ragány-Németh Albert",
+  supervisor: "Albert István",
+  thesis-type-acc: "szakdolgozatot",
+  university: "Budapesti Műszaki és Gazdaságtudományi Egyetem",
+  faculty: "Villamosmérnöki és Informatikai Kar",
+  department: "Automatizálási és Alkalmazott Informatikai Tanszék",
   city: "Budapest",
   year: "2026",
-  declaration-date: "December 2026",
+  declaration-date: "2026. december ...",
   logo: "assets/bme_logo.pdf",
 
   // Replace with "assets/feladatkiiras.pdf" (or PNG) downloaded from
@@ -37,25 +38,26 @@
   show-list-of-tables: false,
 
   bibliography-file: "references.bib",
+  bibliography-title: "Irodalomjegyzék",
 
-  // Mandatory BME VIK Generative AI Declaration (Appendix I).
+  // Mandatory BME VIK Generative AI Declaration (Függelék).
   // Set `used: true` or `used: false` and fill in the relevant rows before submission.
   show-ai-declaration: true,
   ai-declaration: (
     used: none, // Set to `true` or `false` before submission
     entries: (
-      // Example (transfer/expand your notes from `= AI usage` before submission):
+      // Példa (a `= AI usage` jegyzeteid átemelése beadás előtt):
       // ideas: (
       //   tools: [Gemini 3 Pro (Google AI Studio)],
-      //   sections: [Section 4.5],
+      //   sections: [4.5. fejezet],
       //   proportion: [~X%],
-      //   prompt: [Summary of prompt used for calendar cache encryption design.],
+      //   prompt: [A naptár-gyorsítótár titkosítási tervezéséhez használt prompt összefoglalása.],
       // ),
       // code: (
       //   tools: [DeepSeek V4 (OpenCode)],
-      //   sections: [Section 4.5],
+      //   sections: [4.5. fejezet],
       //   proportion: [~X%],
-      //   prompt: [Summary of prompt used for implementing CachedIcsCrypto.],
+      //   prompt: [A CachedIcsCrypto implementálásához használt prompt összefoglalása.],
       // ),
       :
     ),
