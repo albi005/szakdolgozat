@@ -260,23 +260,13 @@ StartSCH takes advantage of the versatility of Blazor by utilizing all of its di
 
 Commonly used pages, reachable without loggin in, such as the home page, event or post pages, or the explore page use Blazor's static server-side rendering (static SSR) mode. This enables them to work as classic, multi-page application (MPA) pages, where the server only sends HTML to the client and all interactions happen through HTML's built-in functions, such as navigation by clicking `<a>` links, submitting `<form>`s, or through simple JavaScript code. As certain interactions still require a significant amount of logic, we complement this mode with lightweight web components built using the Lit library.
 
-... // continue
+In this section I will explain how I managed to speed up back and forward navigation using the bfcache of browsers and how StartSCH uses client-side JavaScript with Lit components and HTMX to make static pages interactive.
 
-== Interactive Server-Side Rendering on Admin Pages
+=== Enabling Instant Navigation Using the Bfcache
 
-Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
+While Blazor initally only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recenly gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overriden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation and clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
 
-...
-
-== Interactive WebAssembly Rendering in the Calendar Editor
-
-The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
-
-== Enabling Instant Navigation Using the Bfcache
-
-While Blazor was initally only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recenly gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overriden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation, when clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
-
-By default, static SSR still relies on a SPA-like navigation, where, for internal links, instead of letting the browser do the navigation, Blazor intercepts it, requests the target page using `fetch`, then patches the current page. [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling] Once I disabled this feature (called enhanced navigation [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling]) by applying `data-enhance-nav="false"` onto the `<body>` element in my root component, I noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
+By default, Blazor's static SSR still relies on a SPA-like navigation, where, for internal links, instead of letting the browser do the navigation, Blazor intercepts it, requests the target page using `fetch`, then patches the current page. [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling] Once I disabled this feature (called enhanced navigation [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling]) by applying `data-enhance-nav="false"` onto the `<body>` element in my root component, I noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
 
 - https://developer.mozilla.org/en-US/docs/Glossary/bfcache
 - https://web.dev/articles/bfcache
@@ -310,6 +300,51 @@ app.Use((context, next) =>
 ```
 
 This decreases security slightly as all browser will now be able to cache pages with sensitive content, but as the cache timeout is only 10 minutes [requires source], it was a worthwile tradeoff for user experience.
+
+=== Client-Side Interactivity on Static Pages
+
+Web Components are a standardized feature of web browsers [https://developer.mozilla.org/en-US/docs/Web/API/Web_components] allowing developers to define custom elements using JavaScript that act is though they were built-in HTML elements. These components can be interacted with using the classic HTML interfaces: data can be passed to them by setting attributes on them and they can provide updates using standard HTML events, making them perfect as a complement to Blazor. To be able to define these elements easier, I chose to rely on the Lit library created by Google. Lit allows defining web components in a declarative style, making them less error-prone and easier to maintain.
+
+// signals?
+
+=== Material Desing Components using the Material Web library
+
+I also added Google's Material Web library, containing web component implementations of basic Material Design components, and also built with Lit.
+
+// md-icon and buttons and idk?
+
+=== Infinite-Scrolling using HTMX
+
+For pages containing a list of items, instead of using paging, StartSCH relies on infinite scrolling, where as soon as the user reaches the bottom of the items, new items are loaded, making the page seem as if it was infinite. To accomplish this, I used the HTMX library. When rendering a page containing an infinite list, StartSCH injects invisible `<div>` elements containing HTMX attributes: a sentinel element in the middle of each page and an insertion point after each page.
+
+```html
+<!-- First half the page -->
+
+<!-- Sentinel -->
+<div hx-get="@NextLink"
+     hx-trigger="intersect once"
+     hx-target="#@_insertionPointId"
+     hx-swap="outerHTML"></div>
+
+<!-- Second half of the page -->
+
+<!-- Insertion point -->
+<div id="@_insertionPointId"></div>
+```
+
+When a sentinel element comes into the user's viewport (`hx-trigger="intersect once"`), it triggers a `GET` request to the URL specified using `@NextLink` and replaces (`hx-swap="outerHTML"`) the element with the ID from the `@_insertionPointId` variable.
+
+To let Blazor pages contain all of the logic needed to render a given infinite list, I had to come up with a way to let them render both the original HTML document and also just the HTML of the infinite list pages. To accomplish this, I moved the HTML shell (the `<html>`, `<head>` and `<body>` definitions) included in `App.razor` by the original Blazor template to a standalone Blazor layout called `DocumentLayout`. This way, each Blazor page can decide itself whether to render the shell, allowing pages containing HTMX infinite lists to skip rendering the shell when serving an HTMX request by choosing not to render a ```html <LayoutView Layout="@typeof(DocumentLayout)">```, if the `after` HTTP query parameter is set, which is used as the indicatior for an HTMX request.
+
+== Interactive Server-Side Rendering on Admin Pages
+
+Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
+
+...
+
+== Interactive WebAssembly Rendering in the Calendar Editor
+
+The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
 
 = Security and Reliability <section-security-and-reliability>
 
