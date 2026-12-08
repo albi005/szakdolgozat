@@ -272,11 +272,11 @@ Admin pages, such as the ones used to edit posts and events, contain a significa
 
 The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
 
-== Enabling Instant Back and Forward Navigation in the Browser
+== Enabling Instant Navigation Using the Bfcache
 
 While Blazor was initally only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recenly gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overriden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation, when clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
 
-As StartSCH relies heavily on full-page navigation, I quickly noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
+By default, static SSR still relies on a SPA-like navigation, where, for internal links, instead of letting the browser do the navigation, Blazor intercepts it, requests the target page using `fetch`, then patches the current page. [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling] Once I disabled this feature (called enhanced navigation [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling]) by applying `data-enhance-nav="false"` onto the `<body>` element in my root component, I noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
 
 - https://developer.mozilla.org/en-US/docs/Glossary/bfcache
 - https://web.dev/articles/bfcache
@@ -285,7 +285,7 @@ ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't u
 
 [pic of bfcache page in chrome devtools]
 
-Once I had that, I went on to investigate why ASP.NET was setting that header. Unfortunately, it is not a documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
+Once I had that, I went on to investigate why ASP.NET was setting that header. Unfortunately, it is not a well documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
 
 Searching for `no-store` and skipping unit tests led me to https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L361 which does the exact thing I was looking for: sets `Cache-Control` to `no-store`. `SetDoNotCacheHeaders` is then called by https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L40 , which in turn is called by a `Response.OnStarting` hook registered by [Blazor](https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Components/Endpoints/src/RazorComponentEndpointInvoker.cs#L73). This means that anytime ASP.NET serves a Blazor page, the `no-store` header is set.
 
