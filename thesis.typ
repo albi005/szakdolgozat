@@ -305,13 +305,15 @@ This decreases security slightly as all browser will now be able to cache pages 
 
 Web Components are a standardized feature of web browsers [https://developer.mozilla.org/en-US/docs/Web/API/Web_components] allowing developers to define custom elements using JavaScript that act is though they were built-in HTML elements. These components can be interacted with using the classic HTML interfaces: data can be passed to them by setting attributes on them and they can provide updates using standard HTML events, making them perfect as a complement to Blazor. To be able to define these elements easier, I chose to rely on the Lit library created by Google. Lit allows defining web components in a declarative style, making them less error-prone and easier to maintain.
 
-// signals?
+For sharing state across unrelated Lit components, I decided to use JavaScript signals, a reactive state pattern that gained significant traction in recent years. A result of this popularity was a proposal to standardize signals, which created the `signal-polyfill`. As Lit has experimental compatibility using the `@lit-labs/signals` package with `signal-polyfill`, I decided to use it.
 
-=== Material Desing Components using the Material Web library
+Using signals allowed me to define complex relations in a declarative way. An example is the "interest index" used by interest subscription buttons to decide their state: the only manually updated data structure is the `subscriptions` `SignalSet<number>`, containing the IDs of the Interests the user is subscribed to. When a user presses a button to subscribe to an Interest, the Interest's ID is added to this collection and all dependent views, such as those of parent or children Interests, update automatically.
 
-I also added Google's Material Web library, containing web component implementations of basic Material Design components, and also built with Lit.
+=== Material Design Components using the Material Web library
 
-// md-icon and buttons and idk?
+I also added Google's Material Web library, containing web component implementations of basic Material Design components, and also built with Lit. Material Web provides the basis for most buttons elements used on StartSCH a few other components are also used from it, such as icons, icon buttons, chips, text fields, and dialogs.
+
+Certain Material Web components had issues with interacting with Blazor, to fix this I created wrapper Blazor components for them. Examples of such components are text fields which weren't reflecting their values to the Blazor side after a user input or dialogs which required calling JavaScript methods to open or close instead of being declarative. These wrapper components are defined in the `StartSch.Wasm` project and have an `Md` prefix.
 
 === Infinite-Scrolling using HTMX
 
@@ -332,9 +334,13 @@ For pages containing a list of items, instead of using paging, StartSCH relies o
 <div id="@_insertionPointId"></div>
 ```
 
-When a sentinel element comes into the user's viewport (`hx-trigger="intersect once"`), it triggers a `GET` request to the URL specified using `@NextLink` and replaces (`hx-swap="outerHTML"`) the element with the ID from the `@_insertionPointId` variable.
+When a sentinel element comes into the user's viewport (`hx-trigger="intersect once"`), it triggers a `GET` request to the URL specified using `@NextLink` and replaces (`hx-swap="outerHTML"`) the element with the ID from the `@_insertionPointId` variable. By having the sentinel in the middle of a page, we can pre-fetch the next page before the user reaches the end of the current page.
 
-To let Blazor pages contain all of the logic needed to render a given infinite list, I had to come up with a way to let them render both the original HTML document and also just the HTML of the infinite list pages. To accomplish this, I moved the HTML shell (the `<html>`, `<head>` and `<body>` definitions) included in `App.razor` by the original Blazor template to a standalone Blazor layout called `DocumentLayout`. This way, each Blazor page can decide itself whether to render the shell, allowing pages containing HTMX infinite lists to skip rendering the shell when serving an HTMX request by choosing not to render a ```html <LayoutView Layout="@typeof(DocumentLayout)">```, if the `after` HTTP query parameter is set, which is used as the indicatior for an HTMX request.
+`@NextLink` is specified by the Blazor page containing the infinite list, usually pointing at the same path with an `after` query parameter appended. The `after` parameter contains a cursor, which identifies the last element of the rendered infinite list page. By requesting the next page based on a cursor, we implement cursor pagination, which is superior to offset pagination (where instead of a cursor, a page index is specified) in two ways:
+- it's resilient to the list being modified, by always loading a page starting right after the last item, and therefore reducing the chances of items being skipped or showing up twice,
+- and it improves the performance of the database query serving a page request by letting the database use indexes.
+
+To let Blazor pages contain all of the logic needed to render a given infinite list, I had to come up with a way to let them render both the original HTML document and also just the HTML of the infinite list pages. To accomplish this, I moved the HTML shell (the `<html>`, `<head>` and `<body>` definitions) included in `App.razor` by the original Blazor template to a standalone Blazor layout called `DocumentLayout`. This way, each Blazor page can decide itself whether to render the shell, allowing pages containing HTMX infinite lists to skip rendering the shell when serving an HTMX request by choosing not to render a ```html <LayoutView Layout="@typeof(DocumentLayout)">```, if the `after` HTTP query parameter is set, which is used as the indicator for an HTMX request.
 
 == Interactive Server-Side Rendering on Admin Pages
 
@@ -345,6 +351,37 @@ Admin pages, such as the ones used to edit posts and events, contain a significa
 == Interactive WebAssembly Rendering in the Calendar Editor
 
 The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
+
+== Email Templating using Blazor
+
+As Blazor components can be rendered outside of ASP.NET, StartSCH uses it for templating emails, for example rendering the verification email is as simple as the following:
+
+```cs
+EmailVerificationData data = new(userId, emailAddress);
+return await BlazorTemplateRenderer.Render<EmailVerificationEmailTemplate>(new()
+{
+    { nameof(EmailVerificationEmailTemplate.EmailVerificationData), data }
+});
+```
+
+The `BlazorTemplateRenderer` service's `Render` method then just creates a dependency injection scope, creates an instance of Blazor's built-in `HtmlRenderer`, then renders the given component with the given parameters in to a HTML string:
+
+```cs
+public async Task<string> Render<TComponent>(Dictionary<string, object?> parameters)
+    where TComponent : IComponent
+{
+    await using var scope = serviceProvider.CreateAsyncScope();
+    await using var htmlRenderer = new HtmlRenderer(scope.ServiceProvider, loggerFactory);
+    return await htmlRenderer.Dispatcher.InvokeAsync(async () =>
+    {
+        var parameterView = ParameterView.FromDictionary(parameters);
+        var root = await htmlRenderer.RenderComponentAsync<TComponent>(parameterView);
+        return root.ToHtmlString();
+    });
+}
+```
+
+[https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-components-outside-of-aspnetcore?view=aspnetcore-11.0]
 
 = Security and Reliability <section-security-and-reliability>
 
