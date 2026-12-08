@@ -285,9 +285,31 @@ ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't u
 
 [pic of bfcache page in chrome devtools]
 
-Once I had that, I went on to investigate why ASP.NET was doing that. Unfortunately, it is not a documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
+Once I had that, I went on to investigate why ASP.NET was setting that header. Unfortunately, it is not a documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
 
-// CONTINUE HERE
+Searching for `no-store` and skipping unit tests led me to https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L361 which does the exact thing I was looking for: sets `Cache-Control` to `no-store`. `SetDoNotCacheHeaders` is then called by https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L40 , which in turn is called by a `Response.OnStarting` hook registered by [Blazor](https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Components/Endpoints/src/RazorComponentEndpointInvoker.cs#L73). This means that anytime ASP.NET serves a Blazor page, the `no-store` header is set.
+
+The `GetAndStoreTokens` method was origianally supposed to be used on pages with forms to acquire antiforgery tokens which are used to validate form requests agains cross-site request forgery (XSRF) attacks, and at the same time mark the page as uncachable. But as ASP.NET can't know before starting the HTTP response whether a given Blazor page will contain form, it requests the antiforgery tokens everytime and in turn marks any Blazor page as uncachable.
+
+An issue documenting this is open in the ASP.NET Core GitHub repository: [https://github.com/dotnet/aspnetcore/issues/54464].
+
+I solved this using a simple ASP.NET middleware, that registers for the same hook, but will run after Blazor's, and can therefore override the value set by Blazor:
+
+```cs
+app.Use((context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        if (context.Response.Headers.TryGetValue(HeaderNames.CacheControl, out var cacheControlHeader)
+            && cacheControlHeader == "no-cache, no-store")
+            context.Response.Headers.CacheControl = "no-cache";
+        return Task.CompletedTask;
+    });
+    return next();
+});
+```
+
+This decreases security slightly as all browser will now be able to cache pages with sensitive content, but as the cache timeout is only 10 minutes [requires source], it was a worthwile tradeoff for user experience.
 
 = Security and Reliability <section-security-and-reliability>
 
