@@ -661,7 +661,15 @@ While the database and identity provider credential setup took the most effort t
 
 To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with the quick restarts common in development putting needless load on external services StartSCH interacts. The reason Pincér is the only enabled module is that it has explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
 
-= Summary
+= Summary, results, idk
+
+With the proliferation and advancement of AI-based agents, creating and maintaining new StartSCH modules can become fully automated. For example, when recently there was an issue with etk.bme.hu updating the URL of events, causing syncing to fail, the following prompt with the StartSCH codebase selected was enough to get an agent to diagnose the issue and suggest a fix:
+
+```
+check startsch logs using kubectl (already set up, startsch is in the startsch namespace). why is etk.bme.hu not syncing? it was recently renamed from kth, that might have something to do with it
+```
+
+Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
 
 = AI usage
 
