@@ -1,4 +1,4 @@
-#import "@preview/merman:0.5.0": mermaid
+#import "@preview/merman:0.7.0": mermaid
 
 #set heading(numbering: "1.")
 
@@ -16,10 +16,10 @@ StartSCH is built on the .NET platform, using ASP.NET Core, Entity Framework Cor
 
 == C\#, .NET and ASP.NET Core
 
-C\# is a modern, object-oriented, type-safe language developed by Microsoft. I used it as part of .NET, a framework by Microsoft for building apps.... 
+C\# is a modern, object-oriented, type-safe language developed by Microsoft. I used .NET, a framework by Microsoft for building apps for platforms, such as the web, mobile, or desktop using C\#.
 
-ASP.NET Core is a versatile web development framework for .NET, supporting developing web APIs, MVC
-
+ASP.NET Core is a versatile and comprehensive web development framework for .NET, supporting the development of HTTP APIs, apps using the Model-View-Controller pattern, real-time apps or client-side single-page apps. It has all features required for web development built in, such as logging, metrics, configuration, authentication, authorization, dependency injecion, JSON serialization, and supports HTTP versions 1 through 3 natively. 
+ 
 == Backend Technologies
 === Relational Database
 
@@ -41,14 +41,25 @@ As SQLite is also supported Entity Framework and supports a similar flavor of SQ
 
 For data access, StartSCH uses Entity Framework Core (EF), the object-relational mapper (ORM) developed by Microsoft for .NET and C\#. EF allows defining data access in type-safe C\# code instead of SQL, making apps built on it more reliable and easier to extend and maintain.
 
-===== Migrations
-
-As StartSCH uses the code-first mode of Entity Framework, database migrations can also be managed in C\# code. Migrations have to managed separately between Postgres and SQLite.
-
 == Frontend Technologies
 == Blazor
 
 Blazor is a frontend framework for ASP.NET Core, letting developers build web applications with all business logic and user interfaces defined in a mix of C\# and HTML. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
+
+The benefits of developing with Blazor are that it lets developers stay development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
+
+The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading and initializing the full WebAssembly-based runtime in the user's browser can take tens of seconds on low-power devices or with an unreliable connection, or they can choose server-side Blazor, where all events have to travel through a WebSocket connection between the client and the server before updating the page, making it seem frozen on slower connections.
+
+While the recent addition of static server-side rendering support to Blazor can improve on these issues, it requires custom JavaScript code for client-side interactivity, which goes against the primary benefit of Blazor: being able to use a single programming language.
+
+While these issues make Blazor unfit as a general answer for all web development needs, it can still be a worthwile choice for a number of scenarios:
+
+- WebAssembly-based apps can be used for creative apps, such as Figma, where a user spends a significant amount of time on the same page. In this case the additional features possible due to a better development experience can outweigh the slight hinderance to the user experience.
+- Server-based apps are best for internal apps used inside a company's network, where network conditions are ideal. In this case, using server-side rendering can bring significant cost-savings and development velocity by not requiring a web API layer common in mobile or single-page (SPA) web apps.
+
+I chose Blazor, as it has the best HTML templating syntax I have seen and its versatility combined with the power, performance, and reliability of ASP.NET makes it one of the best web development experiences.
+
+For a deeper explanation of Blazor's different render modes and deeper examples on where these modes shine, see @section-frontend.
 
 == Lit
 
@@ -63,29 +74,31 @@ The cutting edge of the JavaScript ecosystem, one of the fastest JavaScript pack
 
 [benchmarks from bun.sh]
 
-Bun is used in StartSCH to install packages from NPM (Node Package Manager) registry, and to transpile, minify and bundle TypeScript and CSS.
+Bun is used in StartSCH to install packages from the NPM (Node Package Manager) registry and to transpile, minify, and bundle TypeScript and CSS.
 
-== Entity Framework Core
-== PostgreSQL
-== SQLite
 == Web Push
+
+Web Push API is a feature supported by web browsers that allows sending data to a user's browser even when the corresponding website is not open or when the browser is closed. Combined with the Notifications API, it can be used send push notificaions to users, to notify them about important updates.
+
+While browser-based notifications are slightly less reliable than the ones sent from a native app, browser-based notifcations are a common feature used by news websites, as they are more convenient to set up for the user and don't require maintaining a separate app.
+
 == OpenID Connect
+
+OpenID Connect is the protocol used when adding external log-in, such as "Sign in with Google" or "Sign in with Apple".
+
+StartSCH uses the 
+
 == Client-side JavaScript and CSS
 === Web Components
-StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render-mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
+StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
 
-An alternative provided by Blazor is its server-side interactive render-mode, where it uses SignalR to send all user-initiated events to the server, where these events get processed, after which the server sends back updates to the DOM. Server mode causes a small delay between user interactions and results showing up in the UI. This delay is significantly amplified in the conditions detailed above, making server-rendering not an option.
+An alternative provided by Blazor is its server-side interactive render mode, where it uses SignalR to send all user-initiated events to the server, where these events get processed, after which the server sends back updates to the DOM. Server mode causes a small delay between user interactions and results showing up in the UI. This delay is significantly amplified in the conditions detailed above, making server-rendering not an option.
 
 Taking inspiration from more classic websites, StartSCH uses JavaScript (JS) for client-side interactions on its commonly used pages.
 
 While JavaScript has seen significant investments in capabilities in recent years, one area it falls behind out of the box is type-safety. Nowadays the industry standard for adding type-safety to JS is the TypeScript (TS) language developed by Microsoft. TS is a superset of JS, adding a type-system and type-annotations to the language, which in turn can be used to type-check the code, surfacing any errors caused by wrong type usage, before the transpiled JS code ever runs in a user's browser.
 
 
-== Security
-
-=== Authentication: OpenID Connect
-
-For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
 
 == Production Deployment: Kubernetes
 
@@ -272,7 +285,7 @@ Once a batch of tasks is completed, `BackgroundTaskManager` removes them from th
 
 = Frontend <section-frontend>
 
-StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render-modes: static server-side rendering the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
+StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render modes: static server-side rendering the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
 
 == Static Server-Side Rendering on Public Pages
 
@@ -417,9 +430,11 @@ Loading fonts from Google Fonts is done by adding a stylesheet link to the HTML 
 
 Quite a few entities on StartSCH contain HTML content: posts have an excerpt and content, events have a description. These pieces of information may come from external websites through syncing done by modules or may be written by the users of StartSCH in the editor pages. Neither of these two sources are validated by a human before being shown on StartSCH, which exposes StartSCH users to cross-site scripting attacks, where a malicious actor can run their own code in the user's browser by injecting malicious HTML code into these sources. To counteract this, StartSCH runs external HTML content through comprehensive HTML sanitization using open-source libraries, before showing it to the user.
 
-HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to remove formatting from HTML content. ... these responsibilities into a single class ensures that displaying Markdown without applying sanitization is not possible.
+HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to remove formatting from HTML content. Merging these responsibilities into a single class ensures that displaying Markdown without applying sanitization is not possible.
 
-// IDEA: this thesis will likely be the basis for StartSCH's public documentation, we could include links to GH issues as comments and turn them into links when converting to docs ???????
+=== Authentication using OpenID Connect
+
+For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
 
 == Authorization
 
@@ -502,7 +517,7 @@ StartSCH aims to store as little personally indentifiable information (PII) as p
 
 === Encrypted On-Disk Caching for iCalendar Data
 
-After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day. [source: https://etk.bme.hu, "Neptun operating time" in the sidebar] StartSCH originally handled this by returning an empty calendar for it, which obviously resulted in Google Calendar clearing all events. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
+After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day. [source: https://etk.bme.hu, "Neptun operating time" in the sidebar] StartSCH originally handled this by returning an empty calendar for it, which in turn resulted in Google Calendar clearing all events for that calendar. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
 
 Solving this requires persisting events in StartSCH, so that when a source returns an error, StartSCH can return cached events to Google Calendar. A number of issues came up when I tried to solve this:
 - if we persist events in RAM, a server restart clears the cache and any requests run into the original issue
