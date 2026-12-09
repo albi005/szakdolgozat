@@ -222,10 +222,14 @@ commit, not a working tree.
 ## Commit messages
 
 Commits whose primary content the agent wrote — tooling, scripts, and docs
-describing that infrastructure — carry a trailer naming the assistant:
+describing that infrastructure — carry a trailer naming the assistant. Example:
 
 ```
 Assisted-by: OpenCode:deepseek-flash
+```
+or
+```
+Assisted-by: Antigravity:gemini-4-neon t3code
 ```
 
 Use `git commit --trailer "Assisted-by: OpenCode:deepseek-flash"`.
