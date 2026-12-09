@@ -12,29 +12,66 @@ In @section-technology I will give a brief overview of each of the languages, fr
 
 = Technology <section-technology>
 
-== Web Framework
+StartSCH is built on the .NET platform, using ASP.NET Core, Entity Framework Core, C\# and frontend technologies such as Lit, HTMX and TypeScript. This chapter contains short overviews of these technologies.
 
-StartSCH is built on the ASP.NET Core web framework developed by Microsoft.
+== C\#, .NET and ASP.NET Core
 
-== .NET
-== ASP.NET Core
+C\# is a modern, object-oriented, type-safe language developed by Microsoft. I used it as part of .NET, a framework by Microsoft for building apps.... 
+
+ASP.NET Core is a versatile web development framework for .NET, supporting developing web APIs, MVC
+
+== Backend Technologies
+=== Relational Database
+
+StartSCH supports persisting its data in two different relational databases, with PostgreSQL being used in production, and SQLite being used in development.
+
+==== PostgreSQL
+
+PostgreSQL is a free and open source relational database system, supporting ACID (atomicity, consistency, isolation, durability) transactions through Multi-Version Concurrency Control (MVCC).
+
+I chose Postgres as it's free, is supported by Entity Framework, has nearly complete support for the SQL standard, making it interchangeable with other systems, and is performant, being able to easily scale up to the roughly one-thousand concurrent users StartSCH is designed to serve.
+
+==== SQLite
+
+SQLite is a relational database system similar to Postgres, but instead of running as a standalone process, it's distributed as a library and runs inside the process of the app using it. Additionally, SQLite stores all of its data in just a single file, with a write-ahead log and shared memory file created while it's running. Both of these features make SQLite one of the easiest to use database systems.
+
+As SQLite is also supported Entity Framework and supports a similar flavor of SQL as PostgreSQL, it was a perfect complement to it, used in development environments, when convenience is more important than scalability.
+
+==== Entity Framework Core
+
+For data access, StartSCH uses Entity Framework Core (EF), the object-relational mapper (ORM) developed by Microsoft for .NET and C\#. EF allows defining data access in type-safe C\# code instead of SQL, making apps built on it more reliable and easier to extend and maintain.
+
+===== Migrations
+
+As StartSCH uses the code-first mode of Entity Framework, database migrations can also be managed in C\# code. Migrations have to managed separately between Postgres and SQLite.
+
+== Frontend Technologies
 == Blazor
+
+Blazor is a frontend framework for ASP.NET Core, letting developers build web applications while only writing C\#. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
+
 == Lit
+
+Lit is a JavaScript library created by Google for simplifying the development of Web Components.
+
 == TypeScript
+
+TypeScript is a programming language that extends JavaScript with type annotations, making it possible to develop type-safe JavaScript applications. Before TypeScript can run in the browser, it has to be transpiled to JavaScript.
+
 == Bun
 The cutting edge of the JavaScript ecosystem, one of the fastest JavaScript package managers.
 
 [benchmarks from bun.sh]
+
+Bun is used in StartSCH to install packages from NPM (Node Package Manager) registry, and to transpile, minify and bundle TypeScript and CSS.
+
 == Entity Framework Core
 == PostgreSQL
 == SQLite
 == Web Push
 == OpenID Connect
-
 == Client-side JavaScript and CSS
-
 === Web Components
-
 StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render-mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
 
 An alternative provided by Blazor is its server-side interactive render-mode, where it uses SignalR to send all user-initiated events to the server, where these events get processed, after which the server sends back updates to the DOM. Server mode causes a small delay between user interactions and results showing up in the UI. This delay is significantly amplified in the conditions detailed above, making server-rendering not an option.
@@ -43,35 +80,12 @@ Taking inspiration from more classic websites, StartSCH uses JavaScript (JS) for
 
 While JavaScript has seen significant investments in capabilities in recent years, one area it falls behind out of the box is type-safety. Nowadays the industry standard for adding type-safety to JS is the TypeScript (TS) language developed by Microsoft. TS is a superset of JS, adding a type-system and type-annotations to the language, which in turn can be used to type-check the code, surfacing any errors caused by wrong type usage, before the transpiled JS code ever runs in a user's browser.
 
-== Database
-
-StartSCH supports persisting its data in two different relational databases. PostgreSQL is used in the production version, and SQLite is used in development.
-
-=== PostgreSQL
-
-PostgreSQL is a free and open-source relational database system, supporting ACID transactions.
-
-=== SQLite
-
-A common hinderance when trying to contribute to web projects developed at the dormitory is setting up a development environment, with setting up development database causing the most issues. Learning from this, StartSCH supports SQLite as its backing store.
-
-As PostgreSQL requires running it as a different process, to . As SQLite is just a library running as part of the StartSCH server process, it doesn't require any configuration, making setting up a development environment significantly simpler.
-
-SQLite stores all of its data in a single file,
-
-=== Entity Framework Core
-
-==== Migrations
-
-As StartSCH uses the code-first mode of Entity Framework, database migrations can also be managed in C\# code. Migrations have to managed separately between Postgres and SQLite.
 
 == Security
 
 === Authentication: OpenID Connect
 
 For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
-
-=== 
 
 == Production Deployment: Kubernetes
 
@@ -111,7 +125,7 @@ There are all-in-one solutions for telemetry, for example SigNoz [link], but tho
 
 While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
-== Model <section-model>
+= Model <section-model>
 
 The core entity types of StartSCH are Events, Posts, Categories, Pages and Interests:
 
@@ -236,16 +250,20 @@ Background task handlers are responsible for completing background tasks.
 public interface IBackgroundTaskHandler<TBackgroundTask>
    where TBackgroundTask : BackgroundTask
 {
-    Task Handle(List<TBackgroundTask> batch, CancellationToken cancellationToken);
+    Task Handle(
+        List<TBackgroundTask> batch,
+        CancellationToken cancellationToken
+    );
 }
 ```
 
 A background task and its handler is registered in `Program.cs`:
 
 ```cs
-builder.Services.AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
-    maxBatchCount: 3, maxTasksPerBatch: 100, handlesDeletion: false
-);
+builder.Services
+    .AddScopedBackgroundTaskHandler<SendEmail, SendEmailHandler>(
+        maxBatchCount: 3, maxTasksPerBatch: 100, handlesDeletion: false
+    );
 ```
 
 Certain task types can be optimized by executing them in batches. Currently StartSCH uses Kir-Mail for sending emails, which has an endpoint that supports multiple recipients for the same message. StartSCH then looks at the currently pending batch of emails and for any messages where everything other than the recipient is identical get grouped together and sent in a single batch. The above sample code configures email sending for this: `maxBatchCount` sets how many batches can be in-flight at a time, `maxTasksPerBatch` specifies the maximum number of tasks in a single batch.
@@ -382,6 +400,16 @@ public async Task<string> Render<TComponent>(Dictionary<string, object?> paramet
 ```
 
 [https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-components-outside-of-aspnetcore?view=aspnetcore-11.0]
+
+== Optimizing Asset Loading using Fingerprinting
+
+As StartSCH uses multi-page navigation, it's important to ensure that each page load only uses the minimum amount of traffic. To accomplish this, StartSCH uses a technique called fingerprinting, where all JavaScript and CSS links contain a hash of their contents. This way they can marked as `immutable` using the `Cache-Control` HTTP header and the browser will cache them forever (or until they get evicted due to automatic cache optimization in browsers), making the page eligible to render as soon as the inital HTML request has returned and has been parsed.
+
+Fingerprinting is a built-in feature of Blazor: when using the ```html <link rel="stylesheet" href="@Assets["css/app.css"]"/>``` syntax, Blazor will render a fingerprinted link.
+
+StartSCH relies on the Google Fonts service for loading fonts, but this means that font links can't be fingerprinted in a built-in way.
+
+Loading fonts from Google Fonts is done by adding a stylesheet link to the HTML document. When a user's browser requests that stylesheet, the Google Fonts API returns CSS code with links to the actual font files. As these font file links are marked with a high cache time (usually one year), I decided to cache the CSS results on the server and inline them in the HTML page, saving the browser from a round-trip each time a page loads.
 
 = Security and Reliability <section-security-and-reliability>
 
