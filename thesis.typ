@@ -48,7 +48,7 @@ As StartSCH uses the code-first mode of Entity Framework, database migrations ca
 == Frontend Technologies
 == Blazor
 
-Blazor is a frontend framework for ASP.NET Core, letting developers build web applications while only writing C\#. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
+Blazor is a frontend framework for ASP.NET Core, letting developers build web applications with all business logic and user interfaces defined in a mix of C\# and HTML. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
 
 == Lit
 
