@@ -504,9 +504,19 @@ public IQueryable<Post> WhereUserCanRead(
 }
 ```
 
-The above EF query gets translated to the following SQL:
+The above EF filter gets seamlessly inlined into another query, producing the following SQL:
 
-// TODO: SQL of the above EF
+```sql
+SELECT p."Id", p."ContentMarkdown", p."Created", p."EventId",
+       p."ExcerptMarkdown", p."ExternalIdInt", p."ExternalUrl",
+       p."Published", p."Title", p."Updated"
+FROM "Posts" AS p
+WHERE p."Published" < @currentInstant OR EXISTS (
+    SELECT 1
+    FROM "PostCategory" AS p0
+    INNER JOIN "Categories" AS c ON p0."CategoryId" = c."Id"
+    WHERE p."Id" = p0."PostId" AND c."PageId" = ANY (@administeredPageIds))
+```
 
 == OpenID Connect Authentication
 
@@ -518,9 +528,9 @@ AuthSCH exposes a user info endpoint standardized as part of OIDC with a respons
 
 ```json
 {
-    "name": "Schönherz Zoltán",
+    "name": "Mekk Elek",
     ...
-    "email": "schonherz.zoltan@example.com",
+    "email": "elek.mekk@example.com",
     "email_verified": false,
     ...
     "pek.sch.bme.hu:activeMemberships/v1": [
@@ -571,7 +581,33 @@ After searching around for C\# implementations of Happy Eyeballs, none of them w
 
 My Happy Eyeballs implementation is based on RFC 8305 @rfc8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms resolution delay if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
 
-[diagram here?]
+#figure(
+    mermaid("
+    sequenceDiagram
+        participant C as StartSCH
+        participant DNS as DNS Resolver
+        participant V6 as IPv6 Host (Unreachable)
+        participant V4 as IPv4 Host
+
+        par
+            C->>DNS: AAAA query
+            C->>DNS: A query
+        end
+        DNS-->>C: A response
+        Note right of C: Wait up to 50 ms
+        DNS-->>C: AAAA response
+
+        C->>V6: TCP connect
+        Note right of C: No response after 250 ms
+        C->>V4: TCP connect
+        V4-->>C: Connected
+        C--xV6: Dispose unfinished IPv6 socket
+        Note right of C: Return IPv4 NetworkStream
+    "),
+    caption: [
+        A sequence diagram demonstrating how StartSCH handles an IPv6 address being advertised in DNS but not actually being reachable.
+    ],
+)
 
 == Encrypting Users' Sensitive Calendar Data
 
@@ -780,8 +816,9 @@ check startsch logs using kubectl (already set up, startsch is in the startsch n
 
 Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
 
-= AI usage
+= AI usage // TODO: move to the table
 
-The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
+- The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
+- The Happy Eyeballs sequence diagram was created by Gemini 4 Neon running in Antigravity with T3 Code.
 
 #bibliography("references.bib", title: "Irodalomjegyzék", style: "ieee")
