@@ -373,9 +373,11 @@ To let Blazor pages contain all of the logic needed to render a given infinite l
 
 == Interactive Server-Side Rendering on Admin Pages
 
-Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity, are used infrequently but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
+Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity and business logic, are used infrequently, but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
 
-...
+Using server-rendering on these pages allowed me to write simpler code without compromising on the user's experience.
+
+#image("assets/post_editor.png") [Image of the post editor page showing the live preview of the post]
 
 == Interactive WebAssembly Rendering in the Calendar Editor
 
