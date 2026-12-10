@@ -225,7 +225,7 @@ The `AddModule` function also determines whether a given module is enabled by re
 
 === Synchronization Jobs
 
-Synchronization jobs are registered by modules in their `RegisterPollJobs` methods. The below sample code registers a sychronization job defined in the `VikBmeHuPollJob` class to run every 2 hours:
+Synchronization jobs (called poll jobs in the code) contain the actual logic for the syncing done by modules. They are registered by modules in their `RegisterPollJobs` methods. The below sample code registers a sychronization job defined in the `VikBmeHuPollJob` class to run every 2 hours:
 
 ```cs
 public void RegisterPollJobs(PollJobService pollJobService)
@@ -240,7 +240,19 @@ Synchronization jobs implement the `IPollJobExecutor` interface containing a sin
 
 === Implementing a Synchronization Job
 
-A synch
+A synchronization job is free to decide on how to accomplish the synchronization. Certain implementations can use simple JSON APIs, while others parse RSS feeds or scrape plain HTML. The only common feature between them is that they have access to a single EF Core `DbContext` instance and must update the database using it without corrupting unrelated data. In the next section I will briefly walk through how synchronization is done by the CMSch module.
+
+==== CMSch Synchronization
+
+CMSch is a project developed by Kir-Dev, a web development group at our dormitory, for providing the website of the numerous events organized there. CMSch is a Spring Boot app with an single-page app frontend. StartSCH contains a list of the frontend URL of a number of CMSch instances. It then registers a synchronization job for each of them that runs every 30 minutes and:
+
+1. Requests the `index.html` and extracts the backend API's address from it.
+2. Reads its `/api/app` JSON endpoint containing the CMSch configuration telling us which features are enabled.
+3. Decides on a title for the event based on a certain sources, such as the `<title>` element of the `index.html`, or the fields in `/api/app`.
+4. Creates or updates the `Page` record in the database.
+5. Creates or update an root `Event` record, choosing to create a new one after around two and a half months of inactivity on the site.
+6. If enabled, requests news posts and events from it and adds new entities to the DB, updates existing ones and removes any that are no longer returned by the CMSch instance.
+
 
 == Background Tasks
 
@@ -535,13 +547,13 @@ builder.Services.AddOptions<OpenIdConnectOptions>(Constants.AuthSchAuthenticatio
 
 == Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
 
-While working on a module for syncing content from the website of VIK HK (the Student Council of the Faculty of Electrical Engineering and Informatics), `vik.hk`, I ran into an issue where certain requests sometimes took about a minute to return. After some investigation, I noticed that while `vik.hk` had DNS AAAA records, it wasn't actually listening for traffic on that address. This turned out to be a common issue with IPv4/IPv6 dual-stack services and is handled by browsers using a protocol called Happy Eyeballs defined in RFC 6555 @rfc6555 and RFC 8305 @rfc8305. While Happy Eyeballs is supposed to make loading sites faster by sending requests across both IPv4 and IPv6 transports in parallel and keeping whichever connection returns faster, it ... also handles issues like this.
+While working on a module for syncing content from the website of VIK HK (the Student Council of the Faculty of Electrical Engineering and Informatics), `vik.hk`, I ran into an issue where certain requests sometimes took about a minute to return. After some investigation, I noticed that while `vik.hk` had DNS AAAA records, it wasn't actually listening for traffic on that address. This turned out to be a common issue with IPv4/IPv6 dual-stack services and is handled by browsers using a protocol called Happy Eyeballs defined in RFC 6555 @rfc6555 and RFC 8305 @rfc8305. While Happy Eyeballs is supposed to make loading sites faster by sending requests across both IPv4 and IPv6 transports in parallel and keeping whichever connection returns faster, but as a side effect, also handles issues like this.
 
 Unfortunately, ASP.NET Core does not implement the Happy Eyeballs protocol @slugcat-happy-eyeballs @dotnet-runtime-26177 @dotnet-runtime-87932 @dotnet-runtime-117548.
 
 After searching around for C\# implementations of Happy Eyeballs, none of them were comprehensive enough for my liking, so I decided to create my own based on them that aims to be closer to the one specified in the latter RFC.
 
-My Happy Eyeballs implementation is based on RFC 8305 @rfc8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms ... if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
+My Happy Eyeballs implementation is based on RFC 8305 @rfc8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms resolution delay if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
 
 [diagram here?]
 
@@ -554,9 +566,9 @@ StartSCH aims to store as little personally identifiable information (PII) as po
 After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day @bme-etk. StartSCH originally handled this by returning an empty calendar for it, which in turn resulted in Google Calendar clearing all events for that calendar. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
 
 Solving this requires persisting events in StartSCH, so that when a source returns an error, StartSCH can return cached events to Google Calendar. A number of issues came up when I tried to solve this:
-- if we persist events in RAM, a server restart clears the cache and any requests run into the original issue
-- to solve a restart clearing the cache, we could persist it on disk, but that requires encryption
-- to not waste the resources of the calendar source services, 
+- If we persist events in RAM, a server restart clears the cache and any requests run into the original issue.
+- To solve a restart clearing the cache, we could persist it on disk, but that requires encryption at rest currently only possible with the user's own encryption key.
+- To not waste the resources of the calendar source services (Neptun and Moodle), we need to deduplicate identical requests across users.
 
 The solution I came up with is the following: derive the encryption key from the request URL and use it to encrypt calendar contents before storing it on disk. This way the only way to recover a calendar's contents given access to the StartSCH database is to know its URL. As knowing the URL already provides access to the calendar, this was a sensible compromise.
 
@@ -679,7 +691,7 @@ When a new contributor first runs `dotnet run` without configuring a database co
 
 == Development Authentication
 
-Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to privileged users, in development contributors need to be able to try out certain functionality gated by authorization. To ... this, when the ASP.NET runtime environment @aspnet-environments is set to `Development`, a development authentication page is available that can be used to get access to 5 sample pages.
+Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to privileged users, in development contributors need to be able to try out certain functionality gated by authorization. To facilitate this, when the ASP.NET runtime environment @aspnet-environments is set to `Development`, a development authentication page is available that can be used to get access to 5 sample pages.
 
 [image of `/authentication/dev`]
 
@@ -697,6 +709,41 @@ To speed up startup in development, modules other than SCH-Pincér are disabled 
 
 = Summary and Results
 
+While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs pays for it.
+
+StartSCH has been deployed at `start.sch.bme.hu` for the last one and a half years and has seen continuous growth over that time, as evidenced by statistics from the Google Search Console, with a clear peak around the start of the spring semester:
+
+#image("assets/search_console_clicks_graph.png") [Graph from Google Search Console showing the increase of clicks over time]
+
+It has become a top result for searches relating to university information and dormitory events:
+
+|Top queries|Clicks|
+|---|---|
+|bme diplomaosztó 2026|87|
+|startsch|67|
+|bme gpk tanulmányi ösztöndíj 2026|22|
+|sch qpa|14|
+|bme pótfelvételi 2026|13|
+|bme sportösztöndíj|13|
+|sch|8|
+|bme gpk tanulmányi ösztöndíj eredmények|8|
+|bme gpk tanulmányi ösztöndíj|7|
+|bme gpk diplomaosztó 2026|7|
+|bme vbk diplomaosztó 2026|7|
+|start sch|7|
+|sch body|6|
+|schönherz qpa|6|
+|bme kjk zh naptár|5|
+|bme vik ösztöndíj 2026|5|
+|bme tanulmányi ösztöndíj|4|
+|bme ösztöndíj összege|4|
+|diplomaosztó bme 2026|4|
+[Search queries for StartSCH resulting in the most clicks from Google Search Console]
+
+This data and talking with other students has shown that there is a need for StartSCH, giving me motivatio to keep working on it.
+
+== Future Work with AI Agents
+
 With the proliferation and advancement of AI-based agents, creating and maintaining new StartSCH modules can become fully automated. For example, when recently there was an issue with etk.bme.hu updating the URL of events, causing syncing to fail, the following prompt with the StartSCH codebase selected was enough to get an agent to diagnose the issue and suggest a fix:
 
 ```
@@ -706,8 +753,6 @@ check startsch logs using kubectl (already set up, startsch is in the startsch n
 Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
 
 ---
-
-While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs pays for it.
 
 = AI usage
 
