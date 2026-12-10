@@ -375,9 +375,9 @@ To let Blazor pages contain all of the logic needed to render a given infinite l
 
 Admin pages, such as the ones used to edit posts and events, contain a significant amount of interactivity and business logic, are used infrequently, but need to load fast. These conditions are perfect for Blazor's interactive server-side rendering mode, where, after loading the initial HTML page, the browser connects to the server through a WebSocket and, using the SignalR protocol, sends all user interactions to the server which contains a copy of the DOM of the user's browser, computes any updates caused by the interaction, then returns a diff to the user which will then get applied by JavaScript.
 
-Using server-rendering on these pages allowed me to write simpler code without compromising on the user's experience.
+Using server-rendering on these pages allowed me to write less code without compromising on the user's experience.
 
-#image("assets/post_editor.png") [Image of the post editor page showing the live preview of the post]
+#image("assets/post_editor.png") [Image of the post editor page showing a live preview of the post]
 
 == Interactive WebAssembly Rendering in the Calendar Editor
 
@@ -428,11 +428,11 @@ Loading fonts from Google Fonts is done by adding a stylesheet link to the HTML 
 
 Quite a few entities on StartSCH contain HTML content: posts have an excerpt and content, events have a description. These pieces of information may come from external websites through syncing done by modules or may be written by the users of StartSCH in the editor pages. Neither of these two sources are validated by a human before being shown on StartSCH, which exposes StartSCH users to cross-site scripting attacks, where a malicious actor can run their own code in the user's browser by injecting malicious HTML code into these sources. To counteract this, StartSCH runs external HTML content through comprehensive HTML sanitization using open-source libraries, before showing it to the user.
 
-HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to remove formatting from HTML content. Merging these responsibilities into a single class ensures that displaying Markdown without applying sanitization is not possible.
+HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to modify the formatting of HTML content. Merging these responsibilities into a single class ensures that displaying Markdown or HTML without proper sanitization is not possible.
 
 == Authorization
 
-The first implementation of authorization in StartSCH relied on ASP.NET's resource-based authorization @aspnet-resource-auth, but as authorization rules in StartSCH evolved, implementing the access control rules outlined in @section-model ... with a lot of repetition scattered across the codebase ... it became obvious that it wouldn't scale.
+The first implementation of authorization in StartSCH relied on ASP.NET's resource-based authorization @aspnet-resource-auth, but as authorization rules in StartSCH evolved, implementing the access control rules outlined in @section-model became fragile with a lot of repetition scattered across the codebase and it quickly became obvious that solely relying on the authorization functionality of ASP.NET wouldn't scale for this app.
 
 In my opinion, the biggest issue with ASP.NET's built-in authorization was that it was designed for HTTP REST API-based usage, where a single request either reads or modifies a single resource. When an API controller method wants to check authorization, it invokes ```cs IAuthorizationService.AuthorizeAsync(ClaimsPrincipal user, object resource, IAuthorizationRequirement requirement)``` with the currently authenticated user (represented as a `ClaimsPrincipal` using its claims), a resource the user is trying to access, and a requirement representing the operation to authorize. All registered `IAuthorizationHandler`s are then invoked and if any of them succeed the authorization request succeeds. When trying to use this on a Blazor page to decide whether edit buttons should be shown on a post, this turned into $"numberOfAuthorizationHandlers" * "numberOfPostsOnPage"$ operations, made worse by certain handlers making database requests. While caching could be used to work around some database requests, it can't alleviate all of them.
 
@@ -483,7 +483,55 @@ The above EF query gets translated to the following SQL:
 == OpenID Connect Authentication
 
 For authentication, StartSCH relies on an OpenID Connect (OIDC) Identity Provider (IdP) called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
-// TODO: User info endpoint & PéK claims
+
+As it's a goal of StartSCH to minimize the time spent on configuration of any external services in a development environment, I decided to rely on the data returned by AuthSCH on a successful sign-in to populate the Pages database table and to grant user authorization.
+
+AuthSCH exposes a user info endpoint standardized as part of OIDC with a response similar to the following:
+
+```json
+{
+    "name": "Schönherz Zoltán",
+    ...
+    "email": "schonherz.zoltan@example.com",
+    "email_verified": false,
+    ...
+    "pek.sch.bme.hu:activeMemberships/v1": [
+        {
+            "id": 123,
+            "name": "Simonyi Károly Szakkollégium",
+            "title": [ "tag" ]
+        },
+        {
+            "id": 321,
+            "name": "KIR fejlesztők és üzemeltetők",
+            "title": [ "körvezető" ]
+        }
+    ],
+    ...
+    "meta.pek.sch.bme.hu:updated_at": -859302370,
+    ...
+    "sub": "6b329055-00f6-4ead-9904-963c4435a3d8",
+    "updated_at": -859302370
+}
+```
+
+ASP.NET then calls that endpoint automatically at the end of a sign-in. My only job to get data out of it was to register a handler for the `OnUserInformationReceived` hook exposed by ASP.NET's OIDC integration:
+
+```cs
+builder.Services.AddOptions<OpenIdConnectOptions>(Constants.AuthSchAuthenticationScheme)
+    .PostConfigure(((OpenIdConnectOptions options, IServiceProvider serviceProvider) =>
+    {
+        options.Events.OnUserInformationReceived = async context =>
+        {
+            await using var scope = serviceProvider.CreateAsyncScope();
+            await scope.ServiceProvider
+                .GetRequiredService<UserInfoService>()
+                .OnUserInformationReceived(context);
+        };
+    }));
+```
+
+`UserInfoService` then creates or updates the `User` record in the database, and then as the user info endpoint returns `Page` data from PéK, it also creates or updates those `Pages`. Once these complete, the user receives admin access to any pages where, based on AuthSCH, they have a priviliged title.
 
 == Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
 
