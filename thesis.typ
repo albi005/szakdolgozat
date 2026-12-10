@@ -321,7 +321,12 @@ By default, Blazor's static SSR still relies on a SPA-like navigation, where, fo
 
 ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't using the bfcache. This was also confirmed by the bfcache debug page in Chrome DevTools:
 
-[pic of bfcache page in chrome devtools]
+#figure(
+    image("assets/chrome_bfcache_page.png"),
+    caption: [
+        An image of the Back/forward cache page in Chrome's DevTools showing the page being ineligible for the bfcache. As Chrome has recently started allowing caching of `no-store` pages [https://developer.chrome.com/docs/web-platform/bfcache-ccns], I had to use the `--disable-features=CacheControlNoStoreEnterBackForwardCache` flag to reproduce the issue.
+    ]
+)
 
 Once I had that, I went on to investigate why ASP.NET was setting that header. Unfortunately, it is not a well documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
 
