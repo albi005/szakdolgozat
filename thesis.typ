@@ -68,9 +68,16 @@ Lit is a JavaScript library created by Google for simplifying the development of
 TypeScript is a programming language that extends JavaScript with type annotations, making it possible to develop type-safe JavaScript applications. Before TypeScript can run in the browser, it has to be transpiled to JavaScript.
 
 == Bun
-The cutting edge of the JavaScript ecosystem, one of the fastest JavaScript package managers.
 
-[benchmarks from bun.sh]
+The cutting edge of tooling for the JavaScript ecosystem, one of the fastest JavaScript package managers.
+
+#figure(
+  image("assets/bun_install.png"),
+  caption: [
+    Image from bun.com comparing package installation speeds with other package managers, showing Bun being an order of magnitude faster with a warm cache.
+  ],
+)
+[source: https://bun.com/]
 
 Bun is used in StartSCH to install packages from the NPM (Node Package Manager) registry and to transpile, minify, and bundle TypeScript and CSS.
 
