@@ -8,7 +8,7 @@ As a university student, a common problem I face is keeping up with all the news
 
 In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to improve on these issues.
 
-In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-frontend I will showcase how the app is presented to the user, in @section-dx
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-frontend I will showcase how the app is presented to the user, in @section-dx // TODO: finish intro
 
 = Technology <section-technology>
 
@@ -46,11 +46,11 @@ Blazor is a frontend framework for ASP.NET Core, letting developers build web ap
 
 The benefits of developing with Blazor are that it lets developers stay keep using the same development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
 
-The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading and initializing the full WebAssembly-based runtime in the user's browser can take tens of seconds on low-power devices or with an unreliable connection, or they can choose server-side Blazor, where all events have to travel through a WebSocket connection between the client and the server before updating the page, making it seem frozen on slower connections.
+The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading and initializing the full WebAssembly-based runtime in the user's browser can take tens of seconds on low-power devices or with an unreliable connection, or they can choose server-side Blazor, where all events have to travel through a WebSocket connection between the client and the server before updating the page, making it seem sluggish on a slower network.
 
 While the recent addition of static server-side rendering support to Blazor can improve on these issues, it requires custom JavaScript code for client-side interactivity, which goes against the primary benefit of Blazor: being able to use a single programming language.
 
-While these issues make Blazor unfit as a general answer for all web development needs, it can still be a worthwhile choice for a number of scenarios:
+Even though these issues make Blazor unfit as a general answer for all web development needs, it can still be a worthwhile choice for a number of scenarios:
 
 - WebAssembly-based apps can be used for creative apps, such as Figma, where a user spends a significant amount of time on the same page. In this case the additional features possible due to a better development experience can outweigh the slight hindrance to the user experience.
 - Server-based apps are best for internal apps used inside a company's network, where network conditions are ideal. In this case, using server-side rendering can bring significant cost-savings and development velocity by not requiring a web API layer common in mobile or single-page (SPA) web apps.
@@ -61,7 +61,7 @@ For a deeper explanation of Blazor's different render modes and deeper examples 
 
 == Lit
 
-Lit is a JavaScript library created by Google for simplifying the development of Web Components.
+Lit is a JavaScript library created by Google for simplifying the development of Web Components. It allows defining declarative components in vanilla JavaScript using JavaScript's template literals [https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals] feature, and thus does not require a compilation step at build time.
 
 == TypeScript
 
@@ -82,11 +82,9 @@ While browser-based notifications are slightly less reliable than the ones sent 
 
 == OpenID Connect
 
-OpenID Connect is the protocol used when adding external log-in, such as "Sign in with Google" or "Sign in with Apple".
+OpenID Connect (OIDC) is the protocol used when adding external log-in, such as "Sign in with Google" or "Sign in with Apple". StartSCH uses an OIDC provider called AuthSCH for user authentication.
 
-StartSCH uses the 
-
-// TODO:
+// TODO: don't know where to put this. do we just remove?
 == Client-Side JavaScript and Web Components
 
 StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
@@ -98,7 +96,7 @@ Taking inspiration from more classic websites, StartSCH uses JavaScript (JS) for
 While JavaScript has seen significant investments in capabilities in recent years, one area it falls behind out of the box is type-safety. Nowadays the industry standard for adding type-safety to JS is the TypeScript (TS) language developed by Microsoft. TS is a superset of JS, adding a type-system and type-annotations to the language, which in turn can be used to type-check the code, surfacing any errors caused by wrong type usage, before the transpiled JS code ever runs in a user's browser.
 
 
-
+// TODO: split into Tech/Kubernetes and move the rest to a Deployment chapter
 == Production Deployment: Kubernetes
 
 The production version of StartSCH is deployed using Kubernetes. Below I'll explain why it was necessary and how StartSCH utilizes it to improve the developer experience, monitoring and reliability.
@@ -136,6 +134,10 @@ OpenTelemetry requires a number of services to be running in our cluster. These 
 There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
 
 While Kubernetes was designed to accommodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
+
+== Nix package manager
+
+The Nix package manager [https://nixos.org/] is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` [https://nix.dev/manual/nix/2.18/command-ref/nix-shell] feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
 
 = Model <section-model>
 
@@ -223,7 +225,7 @@ The `AddModule` function also determines whether a given module is enabled by re
 
 === Synchronization Jobs
 
-Synchronization jobs are registered by modules in their `RegisterPollJobs` methods. The below sample code registers `VikBmeHuPollJob` to run every 2 hours:
+Synchronization jobs are registered by modules in their `RegisterPollJobs` methods. The below sample code registers a sychronization job defined in the `VikBmeHuPollJob` class to run every 2 hours:
 
 ```cs
 public void RegisterPollJobs(PollJobService pollJobService)
@@ -234,7 +236,7 @@ public void RegisterPollJobs(PollJobService pollJobService)
 }
 ```
 
-Synchronization jobs implement the `IPollJobExecutor` interface containing a single ```cs Task Execute(CancellationToken cancellationToken)``` method. The `PollJobService` then runs these in the background, requesting a synchronization job instance from the DI container, then calling the `Execute` method. If the job fails, the PollJobService retries it using exponential backoff, so as not to overload the other server.
+Synchronization jobs implement the `IPollJobExecutor` interface containing a single ```cs Task Execute(CancellationToken cancellationToken)``` method. The `PollJobService` then runs these in the background, requesting a synchronization job instance from the ASP.NET dependency injection container, then calling the `Execute` method. If the job fails, the PollJobService retries it a few more times, using exponential backoff so as to guarantee not overloading the other server.
 
 === Implementing a Synchronization Job
 
@@ -476,9 +478,9 @@ The above EF query gets translated to the following SQL:
 
 // TODO: SQL of the above EF
 
-== OpenID Connect (OIDC) Authentication
+== OpenID Connect Authentication
 
-For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
+For authentication, StartSCH relies on an OpenID Connect (OIDC) Identity Provider (IdP) called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
 // TODO: User info endpoint & PéK claims
 
 == Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
@@ -549,7 +551,7 @@ public static class CachedIcsCrypto
 
 After contributing to numerous other projects made by students, the most important issue I experienced is that setting up a developer environment with an IDE, running, and debugging the app sometimes takes more time than the actual, sometimes one-line change a contribution entails. Learning from this, StartSCH is designed to be as easy to get running on a new contributor's computer as possible. In this chapter I will showcase how it's possible to get a local version of StartSCH running by just installing a .NET SDK and a JavaScript package manager, then executing `dotnet run`.
 
-== Setting up the SDK
+== Setting up the SDK <section-sdk>
 
 The most common issue I personally ran into when contributing to other projects is setting up the correct JDK (Java Development Kit) version, as installing multiple versions is not supported without pulling in other dependencies. As StartSCH is built on .NET, it requires setting up the .NET SDK (Software Development Kit), which contains all the necessary software needed to build and run a .NET app. Luckily .NET supports multiple SDK installations out of the box, while providing ample tooling to make working with them easy.
 
