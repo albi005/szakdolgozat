@@ -76,7 +76,7 @@ def _scan_call(text: str, start: int) -> int:
                 continue
             if ch == quote:
                 quote = None
-        elif ch in "\"'":
+        elif ch == '"':
             quote = ch
         elif ch == "(":
             depth += 1
@@ -127,17 +127,63 @@ def render(index: int, outdir: Path) -> Path:
     outdir.mkdir(parents=True, exist_ok=True)
     typ = outdir / f"diagram-{index}.typ"
     png = outdir / f"diagram-{index}.png"
+    call = calls[index][2]
+
+    # Bare #image("assets/...") can be copied directly without re-rasterizing.
+    bare_img = re.fullmatch(r'#image\(\s*"([^"]+)"\s*\)', call.strip())
+    if bare_img:
+        src_img = ROOT / bare_img.group(1).lstrip("/")
+        if src_img.suffix.lower() == ".png" and src_img.is_file():
+            shutil.copy2(src_img, png)
+            return png
+
+    # Rewrite relative image("assets/...") paths so typst resolves them from --root.
+    call = re.sub(r'image\(\s*"(?!/)([^"]+)"', r'image("/\1"', call)
+
+    # Resolve @citations inside standalone figure captions to their IEEE [N] numbers
+    bib_path = ROOT / "references.bib"
+    if bib_path.is_file():
+        bib_keys = set(re.findall(r"@\w+\{([^,\s]+)", bib_path.read_text(encoding="utf8")))
+        clean = re.sub(r"```[\s\S]*?```", "", source)
+        clean = re.sub(r"`[^`]*`", "", clean)
+        clean = re.sub(r"(?m)^\s*#import\b.*$", "", clean)
+        clean = re.sub(r"(?<!:)//.*$", "", clean, flags=re.M)
+        cite_map: dict[str, int] = {}
+        for m in re.finditer(r"(?<![A-Za-z0-9_.])@([A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*)", clean):
+            k = m.group(1)
+            if k in bib_keys and k not in cite_map:
+                cite_map[k] = len(cite_map) + 1
+        call = re.sub(
+            r"(?<![A-Za-z0-9_.])@([A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*)",
+            lambda m: rf"\[{cite_map[m.group(1)]}\]" if m.group(1) in cite_map else m.group(0),
+            call,
+        )
+
+    # Preserve Figure/Table numbering from thesis.typ in standalone renders
+    img_before = sum(1 for _, _, c in calls[:index] if c.lstrip().startswith("#figure") and "table(" not in c)
+    tbl_before = sum(1 for _, _, c in calls[:index] if c.lstrip().startswith("#figure") and "table(" in c)
+    is_figure = call.lstrip().startswith("#figure")
+    is_table_fig = is_figure and "table(" in call
+    page_width = "14cm" if is_table_fig else ("15cm" if is_figure else "auto")
+    page_margin = "4pt" if is_figure else "0pt"
+    counter_setup = ""
+    if is_figure:
+        counter_setup = (
+            f"#counter(figure.where(kind: image)).update({img_before})\n"
+            f"#counter(figure.where(kind: table)).update({tbl_before})\n"
+        )
 
     typ.write_text(
         f"{mermaid_import(source)}\n"
-        "#set page(width: auto, height: auto, margin: 0pt)\n"
-        f"{calls[index][2]}\n",
+        f"#set page(width: {page_width}, height: auto, margin: {page_margin})\n"
+        f"{counter_setup}"
+        f"{call}\n",
         encoding="utf8",
     )
 
     try:
         subprocess.run(
-            ["typst", "compile", "--format", "png", "--ppi", str(PNG_PPI),
+            ["typst", "compile", "--root", str(ROOT), "--format", "png", "--ppi", str(PNG_PPI),
              str(typ), str(png)],
             check=True,
             cwd=ROOT,

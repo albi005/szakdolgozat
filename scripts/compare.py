@@ -15,6 +15,7 @@ DOCX (or to thesis.typ, during a pull).
 from __future__ import annotations
 
 import difflib
+from pathlib import Path
 import re
 import sys
 import unicodedata
@@ -83,7 +84,7 @@ def normalize(text: str) -> str:
     difference through, so every rule here must be lossless for word content.
     """
     text = unicodedata.normalize("NFC", text).translate(_TRANSLATE)
-    text = re.sub(r"\\([^\w\s])", r"\1", text)
+    text = re.sub(r"\\([^A-Za-z0-9\s])", r"\1", text)
     # Inline raw code with a language tag: ```cs foo()``` -> foo(). Typst keeps
     # the backticks in the source but renders only the code, so the delimiters
     # and the language are markup, not words. Must run before the single-tick
@@ -92,6 +93,12 @@ def normalize(text: str) -> str:
     text = re.sub(r"```([^`\n]*?)```", r"\1", text)  # inline raw, no language
     text = re.sub(r"```[^\n]*", "", text)  # stray fence info strings
     text = re.sub(r"`([^`]*)`", r"\1", text)  # inline code
+    text = re.sub(r"#footnote\[([^\]]*)\]", r"(\1)", text)  # typst footnotes
+    text = re.sub(
+        r"\$([^$\n]+)\$",
+        lambda m: re.sub(r'"([^"]*)"', r"\1", m.group(1)),
+        text,
+    )  # inline typst math
     text = re.sub(r"\*\*|__", "", text)  # strong
     text = re.sub(r"(?<![\w*])\*(?!\s)(.*?)(?<!\s)\*(?![\w*])", r"\1", text)
     text = re.sub(r"(?<![\w_])_(?!\s)(.*?)(?<!\s)_(?![\w_])", r"\1", text)
@@ -106,6 +113,7 @@ def normalize(text: str) -> str:
 
 def heading_title(raw: str) -> str:
     raw = re.sub(r"\{[^}]*\}\s*$", "", raw)
+    raw = re.sub(r"\s*<[A-Za-z0-9_:-]+>\s*$", "", raw)
     return normalize(raw)
 
 
@@ -115,6 +123,58 @@ def heading_title(raw: str) -> str:
 
 TYPST_HEADING = re.compile(r"^(=+)\s+(.*\S)\s*$")
 MD_HEADING = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
+LIST_ITEM = re.compile(r"^(?:[-*]|\d+\.)\s+(.*)$")
+TYPST_REF = re.compile(r"(?<![A-Za-z0-9_.])@([A-Za-z0-9_-]+(?::[A-Za-z0-9_-]+)*)")
+
+
+def build_ref_map(thesis_text: str, bib_path: Path | None) -> dict[str, str]:
+    """Map Typst `@bibkey` citations to `[N]` (IEEE order) and `@section-*`
+    labels to `Section X.Y` so the gate compares rendered reference text."""
+    ref_map: dict[str, str] = {}
+
+    # 1. Heading labels -> Section X.Y
+    counters: list[int] = []
+    in_code = False
+    for line in thesis_text.splitlines():
+        s = line.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        m = TYPST_HEADING.match(line)
+        if m:
+            lvl = len(m.group(1))
+            while len(counters) < lvl:
+                counters.append(0)
+            counters = counters[:lvl]
+            counters[-1] += 1
+            lm = re.search(r"<([A-Za-z0-9_:-]+)>\s*$", m.group(2))
+            if lm:
+                num = ".".join(str(c) for c in counters)
+                ref_map[lm.group(1)] = f"Section {num}"
+
+    # 2. Bibliography citations -> [1], [2], ... in order of first appearance
+    if bib_path and bib_path.is_file():
+        bib_keys = set(re.findall(r"@\w+\{([^,\s]+)", bib_path.read_text(encoding="utf8")))
+        clean = re.sub(r"```[\s\S]*?```", "", thesis_text)
+        clean = re.sub(r"`[^`]*`", "", clean)
+        clean = re.sub(r"(?m)^\s*#import\b.*$", "", clean)
+        clean = re.sub(r"(?<!:)//.*$", "", clean, flags=re.M)
+        n = 0
+        for m in TYPST_REF.finditer(clean):
+            key = m.group(1)
+            if key in bib_keys and key not in ref_map:
+                n += 1
+                ref_map[key] = f"[{n}]"
+
+    return ref_map
+
+
+def resolve_refs(text: str, ref_map: dict[str, str]) -> str:
+    if not ref_map:
+        return text
+    return TYPST_REF.sub(lambda m: ref_map.get(m.group(1), m.group(0)), text)
 
 # Typst calls that draw something. Word stores a drawing as an image, so both
 # surfaces contribute one `image` block; the picture itself is not compared.
@@ -137,7 +197,7 @@ def typst_call_end(text: str, start: int) -> int:
                 continue
             if ch == quote:
                 quote = None
-        elif ch in "\"'":
+        elif ch == '"':
             quote = ch
         elif ch == "(":
             depth += 1
@@ -149,18 +209,32 @@ def typst_call_end(text: str, start: int) -> int:
     return len(text)
 
 
-def parse_typst(text: str) -> list[Block]:
+def parse_typst(text: str, ref_map: dict[str, str] | None = None) -> list[Block]:
     blocks: list[Block] = []
     para: list[str] = []
     code: list[str] | None = None
+    table: list[str] | None = None
     in_block_comment = False
 
     def flush() -> None:
         nonlocal para
-        joined = normalize(" ".join(para))
+        joined = normalize(resolve_refs(" ".join(para), ref_map or {}))
         if joined:
             blocks.append(Block("para", joined))
         para = []
+
+    def flush_table() -> None:
+        nonlocal table
+        if table:
+            cells = []
+            for row in table:
+                if set(row.strip()) <= set("+-=|: "):
+                    continue
+                cells.append(re.sub(r"[|+]", " ", row))
+            joined = normalize(" ".join(cells))
+            if joined:
+                blocks.append(Block("table", joined))
+        table = None
 
     offset = 0
     length = len(text)
@@ -187,6 +261,7 @@ def parse_typst(text: str) -> list[Block]:
 
         if stripped.startswith("```"):
             flush()
+            flush_table()
             code = []
             offset = next_offset
             continue
@@ -195,15 +270,28 @@ def parse_typst(text: str) -> list[Block]:
             continue
         if stripped.startswith("/*"):
             flush()
+            flush_table()
             in_block_comment = "*/" not in stripped
             offset = next_offset
             continue
+
+        # Strip trailing Typst line comments without touching URLs (http://, https://).
+        line_no_comment = re.sub(r"(?<!:)//.*$", "", line)
+        stripped = line_no_comment.strip()
+
+        if stripped.startswith("|"):
+            flush()
+            table = (table or []) + [stripped]
+            offset = next_offset
+            continue
+        flush_table()
+
         if not stripped:
             flush()
             offset = next_offset
             continue
 
-        m = TYPST_HEADING.match(line)
+        m = TYPST_HEADING.match(line_no_comment)
         if m:
             flush()
             blocks.append(Block("heading", heading_title(m.group(2)), len(m.group(1))))
@@ -225,9 +313,17 @@ def parse_typst(text: str) -> list[Block]:
             offset = end
             continue
 
+        lm = LIST_ITEM.match(stripped)
+        if lm:
+            flush()
+            para.append(lm.group(1))
+            offset = next_offset
+            continue
+
         para.append(stripped)
         offset = next_offset
 
+    flush_table()
     if code is not None:
         blocks.append(Block("code", normalize("\n".join(code))))
     flush()
@@ -239,6 +335,7 @@ def parse_markdown(text: str) -> list[Block]:
     para: list[str] = []
     code: list[str] | None = None
     table: list[str] | None = None
+    in_multiline_table = False
 
     def flush() -> None:
         nonlocal para
@@ -257,7 +354,11 @@ def parse_markdown(text: str) -> list[Block]:
     def flush_table() -> None:
         nonlocal table
         if table:
-            cells = [re.sub(r"^[+|=\-\s]+|[+|=\-\s]+$", "", row) for row in table]
+            cells = []
+            for row in table:
+                if set(row.strip()) <= set("+-=|: "):
+                    continue
+                cells.append(re.sub(r"[|+]", " ", row))
             joined = normalize(" ".join(cells))
             if joined:
                 blocks.append(Block("table", joined))
@@ -274,10 +375,25 @@ def parse_markdown(text: str) -> list[Block]:
 
         stripped = line.strip()
 
+        if in_multiline_table:
+            if re.fullmatch(r"-{10,}", stripped):
+                flush_table()
+                in_multiline_table = False
+            elif stripped:
+                table = (table or []) + [stripped]
+            continue
+
         if stripped.startswith("```") or stripped.startswith("~~~"):
             flush()
             flush_table()
             code = []
+            continue
+
+        if re.fullmatch(r"-{10,}", stripped):
+            flush()
+            flush_table()
+            in_multiline_table = True
+            table = []
             continue
 
         if stripped and set(stripped) <= set("+-=| ") and ("|" in stripped or "+" in stripped):
@@ -290,7 +406,7 @@ def parse_markdown(text: str) -> list[Block]:
             continue
         flush_table()
 
-        if not stripped:
+        if not stripped or stripped.startswith(":::"):
             flush()
             continue
 
@@ -298,6 +414,14 @@ def parse_markdown(text: str) -> list[Block]:
         if m:
             flush()
             blocks.append(Block("heading", heading_title(m.group(2)), len(m.group(1))))
+            continue
+
+        lm = LIST_ITEM.match(stripped)
+        if lm:
+            flush()
+            rest = lm.group(1).strip()
+            if rest and not rest.startswith(":::"):
+                para.append(rest)
             continue
 
         para.append(stripped)
@@ -468,7 +592,10 @@ def main(argv: list[str]) -> int:
     patterns += extra
 
     with open(thesis_path, encoding="utf8") as fh:
-        thesis = parse_typst(fh.read())
+        thesis_text = fh.read()
+    bib_path = Path(thesis_path).resolve().parent / "references.bib"
+    ref_map = build_ref_map(thesis_text, bib_path)
+    thesis = parse_typst(thesis_text, ref_map)
     with open(docx_md_path, encoding="utf8") as fh:
         docx = parse_markdown(fh.read())
 
