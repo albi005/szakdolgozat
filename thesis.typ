@@ -653,6 +653,10 @@ check startsch logs using kubectl (already set up, startsch is in the startsch n
 
 Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
 
+---
+
+While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs pays for it.
+
 = AI usage
 
 The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
