@@ -145,6 +145,7 @@ While Kubernetes was designed to accommodate micro-services like these, it doesn
 
 The Nix package manager @nixos is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` @nix-shell feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
 
+= Architecture <section-architecture>
 = Model <section-model>
 
 The core entity types of StartSCH are Events, Posts, Categories, Pages and Interests:
