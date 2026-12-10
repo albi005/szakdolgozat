@@ -6,7 +6,7 @@
 == Problem
 As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to me.
 
-In this thesis I will showcase StartSCH, a project I have been working on for that last 2 years, that aims to improve on these issues.
+In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to improve on these issues.
 
 In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-frontend I will showcase how the app is presented to the user, in @section-dx
 
@@ -18,43 +18,41 @@ StartSCH is built on the .NET platform, using ASP.NET Core, Entity Framework Cor
 
 C\# is a modern, object-oriented, type-safe language developed by Microsoft. I used .NET, a framework by Microsoft for building apps for platforms, such as the web, mobile, or desktop using C\#.
 
-ASP.NET Core is a versatile and comprehensive web development framework for .NET, supporting the development of HTTP APIs, apps using the Model-View-Controller pattern, real-time apps or client-side single-page apps. It has all features required for web development built in, such as logging, metrics, configuration, authentication, authorization, dependency injecion, JSON serialization, and supports HTTP versions 1 through 3 natively. 
- 
-== Backend Technologies
-=== Relational Database
+ASP.NET Core is a versatile and comprehensive web development framework for .NET, supporting the development of HTTP APIs, apps using the Model-View-Controller pattern, real-time apps or client-side single-page apps. It has all features required for web development built in, such as logging, metrics, configuration, authentication, authorization, dependency injection, JSON serialization, and supports HTTP versions 1 through 3 natively.
+
+== Relational Database
 
 StartSCH supports persisting its data in two different relational databases, with PostgreSQL being used in production, and SQLite being used in development.
 
-==== PostgreSQL
+=== PostgreSQL
 
 PostgreSQL is a free and open source relational database system, supporting ACID (atomicity, consistency, isolation, durability) transactions through Multi-Version Concurrency Control (MVCC).
 
 I chose Postgres as it's free, is supported by Entity Framework, has nearly complete support for the SQL standard, making it interchangeable with other systems, and is performant, being able to easily scale up to the roughly one-thousand concurrent users StartSCH is designed to serve.
 
-==== SQLite
+=== SQLite
 
 SQLite is a relational database system similar to Postgres, but instead of running as a standalone process, it's distributed as a library and runs inside the process of the app using it. Additionally, SQLite stores all of its data in just a single file, with a write-ahead log and shared memory file created while it's running. Both of these features make SQLite one of the easiest to use database systems.
 
-As SQLite is also supported Entity Framework and supports a similar flavor of SQL as PostgreSQL, it was a perfect complement to it, used in development environments, when convenience is more important than scalability.
+As SQLite is also supported by Entity Framework and supports a similar flavor of SQL as PostgreSQL, it was a perfect complement to it, used in development environments, when convenience is more important than scalability.
 
-==== Entity Framework Core
+=== Entity Framework Core
 
 For data access, StartSCH uses Entity Framework Core (EF), the object-relational mapper (ORM) developed by Microsoft for .NET and C\#. EF allows defining data access in type-safe C\# code instead of SQL, making apps built on it more reliable and easier to extend and maintain.
 
-== Frontend Technologies
 == Blazor
 
 Blazor is a frontend framework for ASP.NET Core, letting developers build web applications with all business logic and user interfaces defined in a mix of C\# and HTML. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
 
-The benefits of developing with Blazor are that it lets developers stay development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
+The benefits of developing with Blazor are that it lets developers stay keep using the same development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
 
 The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading and initializing the full WebAssembly-based runtime in the user's browser can take tens of seconds on low-power devices or with an unreliable connection, or they can choose server-side Blazor, where all events have to travel through a WebSocket connection between the client and the server before updating the page, making it seem frozen on slower connections.
 
 While the recent addition of static server-side rendering support to Blazor can improve on these issues, it requires custom JavaScript code for client-side interactivity, which goes against the primary benefit of Blazor: being able to use a single programming language.
 
-While these issues make Blazor unfit as a general answer for all web development needs, it can still be a worthwile choice for a number of scenarios:
+While these issues make Blazor unfit as a general answer for all web development needs, it can still be a worthwhile choice for a number of scenarios:
 
-- WebAssembly-based apps can be used for creative apps, such as Figma, where a user spends a significant amount of time on the same page. In this case the additional features possible due to a better development experience can outweigh the slight hinderance to the user experience.
+- WebAssembly-based apps can be used for creative apps, such as Figma, where a user spends a significant amount of time on the same page. In this case the additional features possible due to a better development experience can outweigh the slight hindrance to the user experience.
 - Server-based apps are best for internal apps used inside a company's network, where network conditions are ideal. In this case, using server-side rendering can bring significant cost-savings and development velocity by not requiring a web API layer common in mobile or single-page (SPA) web apps.
 
 I chose Blazor, as it has the best HTML templating syntax I have seen and its versatility combined with the power, performance, and reliability of ASP.NET makes it one of the best web development experiences.
@@ -78,9 +76,9 @@ Bun is used in StartSCH to install packages from the NPM (Node Package Manager) 
 
 == Web Push
 
-Web Push API is a feature supported by web browsers that allows sending data to a user's browser even when the corresponding website is not open or when the browser is closed. Combined with the Notifications API, it can be used send push notificaions to users, to notify them about important updates.
+Web Push API is a feature supported by web browsers that allows sending data to a user's browser even when the corresponding website is not open or when the browser is closed. Combined with the Notifications API, it can be used to send push notifications to users, to notify them about important updates.
 
-While browser-based notifications are slightly less reliable than the ones sent from a native app, browser-based notifcations are a common feature used by news websites, as they are more convenient to set up for the user and don't require maintaining a separate app.
+While browser-based notifications are slightly less reliable than the ones sent from a native app, browser-based notifications are a common feature used by news websites, as they are more convenient to set up for the user and don't require maintaining a separate app.
 
 == OpenID Connect
 
@@ -88,8 +86,9 @@ OpenID Connect is the protocol used when adding external log-in, such as "Sign i
 
 StartSCH uses the 
 
-== Client-side JavaScript and CSS
-=== Web Components
+// TODO:
+== Client-Side JavaScript and Web Components
+
 StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
 
 An alternative provided by Blazor is its server-side interactive render mode, where it uses SignalR to send all user-initiated events to the server, where these events get processed, after which the server sends back updates to the DOM. Server mode causes a small delay between user interactions and results showing up in the UI. This delay is significantly amplified in the conditions detailed above, making server-rendering not an option.
@@ -108,7 +107,7 @@ The production version of StartSCH is deployed using Kubernetes. Below I'll expl
 
 Initially the production environment just logged everything to the console. This caused logs to be lost any time the server's pod was recreated.
 
-OpenTelemetry is a project aiming to standardize telemetry and is quickly turning into the industry standard [cite]. In recent years ASP.NET Core received significant investments into its support for OpenTelemetry [cite].
+OpenTelemetry is a project aiming to standardize telemetry and is quickly turning into the industry standard @opentelemetry. In recent years ASP.NET Core received significant investments into its support for OpenTelemetry @aspnet-otel.
 
 I decided to set up OpenTelemetry in our cluster. Configuring StartSCH to use it is trivial:
 
@@ -136,7 +135,7 @@ OpenTelemetry requires a number of services to be running in our cluster. These 
 
 There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
 
-While Kubernetes was designed to accomodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
+While Kubernetes was designed to accommodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
 = Model <section-model>
 
@@ -172,7 +171,7 @@ Collaborations between Pages can be represented by assigning Categories from dif
 
 As Pages do not directly contain Articles, all Pages must contain an unnamed Category representing the Page itself. This Category is assigned to Articles that do not belong to any Category.
 
-=== Interests
+== Interests
 
 `Interest` is a general type for anything a user might be interested in. For example a user might want to receive push notifications or emails about Posts published under a given Event or a given Category.
 
@@ -218,7 +217,7 @@ public interface IModule
 }
 ```
 
-Modules are registered into the ASP.NET dependency injection container using a custom ```cs WebApplicationBuilder.AddModule<TModule>()``` extension method. This call invokes the `Register` static virtual method, letting the module register its own services, like synchronization jobs or initalizers.
+Modules are registered into the ASP.NET dependency injection container using a custom ```cs WebApplicationBuilder.AddModule<TModule>()``` extension method. This call invokes the `Register` static virtual method, letting the module register its own services, like synchronization jobs or initializers.
 
 The `AddModule` function also determines whether a given module is enabled by reading the app's configuration and returns without registering if the module is disabled.
 
@@ -243,7 +242,7 @@ A synch
 
 == Background Tasks
 
-In the software development industry, message queues are used to decouple when a certain piece of work is requested from when it is actully executed. This can be utilized to spread processing load over multiple servers or to defer lower-priority work.
+In the software development industry, message queues are used to decouple when a certain piece of work is requested from when it is actually executed. This can be utilized to spread processing load over multiple servers or to defer lower-priority work.
 
 In the development of StartSCH, the need for a message queue came up when designing the backend for push notifications: a user executes an action, which in turn triggers notifications. All operations in ASP.NET usually happen in async functions, which exit once a response has been sent. Instead of sending notifications in the request processing pipeline, notifications are first persisted to the database and then a message queue thread handles the message.
 
@@ -255,7 +254,7 @@ Instead of the more traditional route of relying on an external message queue li
 
 === Background Task Implementation
 
-Background tasks are stored in the database in the form an implementation of the `BackgroundTask` abstract class using Entity Framework's table-per-hierarchy mapping [https://learn.microsoft.com/en-us/ef/core/modeling/inheritance#table-per-hierarchy-and-discriminator-configuration]: all background tasks are stored in the same database table, with the `Discriminator` column telling EF which concrete type a given row represents. The `BackgroundTaskManager` service then queries this table in a loop and sends the tasks to handlers.
+Background tasks are stored in the database in the form of an implementation of the `BackgroundTask` abstract class using Entity Framework's table-per-hierarchy mapping @efcore-tph: all background tasks are stored in the same database table, with the `Discriminator` column telling EF which concrete type a given row represents. The `BackgroundTaskManager` service then queries this table in a loop and sends the tasks to handlers.
 
 Background task handlers are responsible for completing background tasks.
 
@@ -285,22 +284,19 @@ Once a batch of tasks is completed, `BackgroundTaskManager` removes them from th
 
 = Frontend <section-frontend>
 
-StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render modes: static server-side rendering the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
+StartSCH takes advantage of the versatility of Blazor by utilizing all of its different render modes: static server-side rendering for the pages receiving the most traffic, interactive server-side rendering for admin pages requiring frequent communication with the database, and interactive client-side rendering for the calendar editor requiring resource-efficient but capable interactivity. This chapter will showcase how StartSCH uses Blazor and how Blazor can be combined with Lit web components to work around its limitations.
 
 == Static Server-Side Rendering on Public Pages
 
-Commonly used pages, reachable without loggin in, such as the home page, event or post pages, or the explore page use Blazor's static server-side rendering (static SSR) mode. This enables them to work as classic, multi-page application (MPA) pages, where the server only sends HTML to the client and all interactions happen through HTML's built-in functions, such as navigation by clicking `<a>` links, submitting `<form>`s, or through simple JavaScript code. As certain interactions still require a significant amount of logic, we complement this mode with lightweight web components built using the Lit library.
+Commonly used pages, reachable without logging in, such as the home page, event or post pages, or the explore page use Blazor's static server-side rendering (static SSR) mode. This enables them to work as classic, multi-page application (MPA) pages, where the server only sends HTML to the client and all interactions happen through HTML's built-in functions, such as navigation by clicking `<a>` links, submitting `<form>`s, or through simple JavaScript code. As certain interactions still require a significant amount of logic, we complement this mode with lightweight web components built using the Lit library.
 
 In this section I will explain how I managed to speed up back and forward navigation using the bfcache of browsers and how StartSCH uses client-side JavaScript with Lit components and HTMX to make static pages interactive.
 
 === Enabling Instant Navigation Using the Bfcache
 
-While Blazor initally only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recenly gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overriden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation and clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
+While Blazor initially only supported single-page mode with either Blazor Server (now called interactive server-side rendering) or Blazor WebAssembly (now called interactive WebAssembly rendering), it has recently gained support for creating multi-page apps (MPA) using static SSR. The reason I prefer MPAs is that instead of back and forward navigation being overridden and simulated by JS code, MPAs let the browser handle it. When using built-in navigation and clicking a link, the browser takes a snapshot of the current page and opens the target link in a new context. This allows it to restore that snapshot when the user presses the back button, making back navigation (and forward navigation in a similar fashion) instant.
 
-By default, Blazor's static SSR still relies on a SPA-like navigation, where, for internal links, instead of letting the browser do the navigation, Blazor intercepts it, requests the target page using `fetch`, then patches the current page. [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling] Once I disabled this feature (called enhanced navigation [https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation?view=aspnetcore-11.0#enhanced-navigation-and-form-handling]) by applying `data-enhance-nav="false"` onto the `<body>` element in my root component, I noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache". The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
-
-- https://developer.mozilla.org/en-US/docs/Glossary/bfcache
-- https://web.dev/articles/bfcache
+By default, Blazor's static SSR still relies on a SPA-like navigation, where, for internal links, instead of letting the browser do the navigation, Blazor intercepts it, requests the target page using `fetch`, then patches the current page @blazor-navigation. Once I disabled this feature (called enhanced navigation) by applying `data-enhance-nav="false"` onto the `<body>` element in my root component, I noticed that back/forward navigations were slow. After researching why it could be, I found that the feature that makes back/forward navigations instant is called "bfcache" or "back/forward cache" @mdn-bfcache @webdev-bfcache. The bfcache has a certain number of requirements to trigger, one of them being that the page's `Cache-Control` header must not contain `no-store`.
 
 ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't using the bfcache. This was also confirmed by the bfcache debug page in Chrome DevTools:
 
@@ -308,11 +304,11 @@ ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't u
 
 Once I had that, I went on to investigate why ASP.NET was setting that header. Unfortunately, it is not a well documented feature, but as ASP.NET is open source, I just cloned its repository from GitHub and looked through its code.
 
-Searching for `no-store` and skipping unit tests led me to https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L361 which does the exact thing I was looking for: sets `Cache-Control` to `no-store`. `SetDoNotCacheHeaders` is then called by https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs#L40 , which in turn is called by a `Response.OnStarting` hook registered by [Blazor](https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Components/Endpoints/src/RazorComponentEndpointInvoker.cs#L73). This means that anytime ASP.NET serves a Blazor page, the `no-store` header is set.
+Searching for `no-store` and skipping unit tests led me to `DefaultAntiforgery.SetDoNotCacheHeaders` @aspnetcore-default-antiforgery which does the exact thing I was looking for: sets `Cache-Control` to `no-store`. `SetDoNotCacheHeaders` is then called by `DefaultAntiforgery.GetAndStoreTokens` @aspnetcore-default-antiforgery, which in turn is called by a `Response.OnStarting` hook registered by Blazor's `RazorComponentEndpointInvoker` @aspnetcore-razor-invoker. This means that anytime ASP.NET serves a Blazor page, the `no-store` header is set.
 
-The `GetAndStoreTokens` method was origianally supposed to be used on pages with forms to acquire antiforgery tokens which are used to validate form requests agains cross-site request forgery (XSRF) attacks, and at the same time mark the page as uncachable. But as ASP.NET can't know before starting the HTTP response whether a given Blazor page will contain form, it requests the antiforgery tokens everytime and in turn marks any Blazor page as uncachable.
+The `GetAndStoreTokens` method was originally supposed to be used on pages with forms to acquire antiforgery tokens which are used to validate form requests against cross-site request forgery (XSRF) attacks, and at the same time mark the page as uncacheable. But as ASP.NET can't know before starting the HTTP response whether a given Blazor page will contain a form, it requests the antiforgery tokens every time and in turn marks any Blazor page as uncacheable.
 
-An issue documenting this is open in the ASP.NET Core GitHub repository: [https://github.com/dotnet/aspnetcore/issues/54464].
+An issue documenting this is open in the ASP.NET Core GitHub repository (`dotnet/aspnetcore#54464`) @aspnetcore-issue-54464. // TODO: check formatting
 
 I solved this using a simple ASP.NET middleware, that registers for the same hook, but will run after Blazor's, and can therefore override the value set by Blazor:
 
@@ -330,11 +326,11 @@ app.Use((context, next) =>
 });
 ```
 
-This decreases security slightly as all browser will now be able to cache pages with sensitive content, but as the cache timeout is only 10 minutes [requires source], it was a worthwile tradeoff for user experience.
+This decreases security slightly as all browsers will now be able to cache pages with sensitive content, but as the cache timeout is only 10 minutes in Chromium @chromium-bfcache, it was a worthwhile tradeoff for user experience.
 
 === Client-Side Interactivity on Static Pages
 
-Web Components are a standardized feature of web browsers [https://developer.mozilla.org/en-US/docs/Web/API/Web_components] allowing developers to define custom elements using JavaScript that act is though they were built-in HTML elements. These components can be interacted with using the classic HTML interfaces: data can be passed to them by setting attributes on them and they can provide updates using standard HTML events, making them perfect as a complement to Blazor. To be able to define these elements easier, I chose to rely on the Lit library created by Google. Lit allows defining web components in a declarative style, making them less error-prone and easier to maintain.
+Web Components are a standardized feature of web browsers @mdn-web-components allowing developers to define custom elements using JavaScript that act as though they were built-in HTML elements. These components can be interacted with using the classic HTML interfaces: data can be passed to them by setting attributes on them and they can provide updates using standard HTML events, making them perfect as a complement to Blazor. To be able to define these elements easier, I chose to rely on the Lit library created by Google. Lit allows defining web components in a declarative style, making them less error-prone and easier to maintain.
 
 For sharing state across unrelated Lit components, I decided to use JavaScript signals, a reactive state pattern that gained significant traction in recent years. A result of this popularity was a proposal to standardize signals, which created the `signal-polyfill`. As Lit has experimental compatibility using the `@lit-labs/signals` package with `signal-polyfill`, I decided to use it.
 
@@ -342,7 +338,7 @@ Using signals allowed me to define complex relations in a declarative way. An ex
 
 === Material Design Components using the Material Web library
 
-I also added Google's Material Web library, containing web component implementations of basic Material Design components, and also built with Lit. Material Web provides the basis for most buttons elements used on StartSCH a few other components are also used from it, such as icons, icon buttons, chips, text fields, and dialogs.
+I also added Google's Material Web library, containing web component implementations of basic Material Design components, and also built with Lit. Material Web provides the basis for most button elements used on StartSCH, and a few other components are also used from it, such as icons, icon buttons, chips, text fields, and dialogs.
 
 Certain Material Web components had issues with interacting with Blazor, to fix this I created wrapper Blazor components for them. Examples of such components are text fields which weren't reflecting their values to the Blazor side after a user input or dialogs which required calling JavaScript methods to open or close instead of being declarative. These wrapper components are defined in the `StartSch.Wasm` project and have an `Md` prefix.
 
@@ -381,11 +377,11 @@ Admin pages, such as the ones used to edit posts and events, contain a significa
 
 == Interactive WebAssembly Rendering in the Calendar Editor
 
-The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactins are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
+The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactions are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
 
 == Email Templating using Blazor
 
-As Blazor components can be rendered outside of ASP.NET, StartSCH uses it for templating emails, for example rendering the verification email is as simple as the following:
+As Blazor components can be rendered outside of ASP.NET @blazor-render-outside, StartSCH uses it for templating emails, for example rendering the verification email is as simple as the following:
 
 ```cs
 EmailVerificationData data = new(userId, emailAddress);
@@ -395,7 +391,7 @@ return await BlazorTemplateRenderer.Render<EmailVerificationEmailTemplate>(new()
 });
 ```
 
-The `BlazorTemplateRenderer` service's `Render` method then just creates a dependency injection scope, creates an instance of Blazor's built-in `HtmlRenderer`, then renders the given component with the given parameters in to a HTML string:
+The `BlazorTemplateRenderer` service's `Render` method then just creates a dependency injection scope, creates an instance of Blazor's built-in `HtmlRenderer`, then renders the given component with the given parameters into an HTML string:
 
 ```cs
 public async Task<string> Render<TComponent>(Dictionary<string, object?> parameters)
@@ -412,11 +408,9 @@ public async Task<string> Render<TComponent>(Dictionary<string, object?> paramet
 }
 ```
 
-[https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-components-outside-of-aspnetcore?view=aspnetcore-11.0]
-
 == Optimizing Asset Loading using Fingerprinting
 
-As StartSCH uses multi-page navigation, it's important to ensure that each page load only uses the minimum amount of traffic. To accomplish this, StartSCH uses a technique called fingerprinting, where all JavaScript and CSS links contain a hash of their contents. This way they can marked as `immutable` using the `Cache-Control` HTTP header and the browser will cache them forever (or until they get evicted due to automatic cache optimization in browsers), making the page eligible to render as soon as the inital HTML request has returned and has been parsed.
+As StartSCH uses multi-page navigation, it's important to ensure that each page load only uses the minimum amount of traffic. To accomplish this, StartSCH uses a technique called fingerprinting, where all JavaScript and CSS links contain a hash of their contents. This way they can be marked as `immutable` using the `Cache-Control` HTTP header and the browser will cache them forever (or until they get evicted due to automatic cache optimization in browsers), making the page eligible to render as soon as the initial HTML request has returned and has been parsed.
 
 Fingerprinting is a built-in feature of Blazor: when using the ```html <link rel="stylesheet" href="@Assets["css/app.css"]"/>``` syntax, Blazor will render a fingerprinted link.
 
@@ -426,19 +420,15 @@ Loading fonts from Google Fonts is done by adding a stylesheet link to the HTML 
 
 = Security and Reliability <section-security-and-reliability>
 
-== Cross-Site Scripting (XSS) Mitigation(?) and Markdown to HTML Conversion
+== Cross-Site Scripting (XSS) Mitigation and Markdown to HTML Conversion
 
 Quite a few entities on StartSCH contain HTML content: posts have an excerpt and content, events have a description. These pieces of information may come from external websites through syncing done by modules or may be written by the users of StartSCH in the editor pages. Neither of these two sources are validated by a human before being shown on StartSCH, which exposes StartSCH users to cross-site scripting attacks, where a malicious actor can run their own code in the user's browser by injecting malicious HTML code into these sources. To counteract this, StartSCH runs external HTML content through comprehensive HTML sanitization using open-source libraries, before showing it to the user.
 
 HTML sanitization is handled by the `TextContent` C\# class, which is also the only way to convert Markdown-coded strings to HTML and also the only way to remove formatting from HTML content. Merging these responsibilities into a single class ensures that displaying Markdown without applying sanitization is not possible.
 
-=== Authentication using OpenID Connect
-
-For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
-
 == Authorization
 
-The first implementation of authorization in StartSCH relied on ASP.NET's resource-based authorization [https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resource-based], but as authorization rules in StartSCH evolved, implementing the access control rules outlined in @section-model ... with a lot of repetition scattered across the codebase ... it became obvious that it wouldn't scale.
+The first implementation of authorization in StartSCH relied on ASP.NET's resource-based authorization @aspnet-resource-auth, but as authorization rules in StartSCH evolved, implementing the access control rules outlined in @section-model ... with a lot of repetition scattered across the codebase ... it became obvious that it wouldn't scale.
 
 In my opinion, the biggest issue with ASP.NET's built-in authorization was that it was designed for HTTP REST API-based usage, where a single request either reads or modifies a single resource. When an API controller method wants to check authorization, it invokes ```cs IAuthorizationService.AuthorizeAsync(ClaimsPrincipal user, object resource, IAuthorizationRequirement requirement)``` with the currently authenticated user (represented as a `ClaimsPrincipal` using its claims), a resource the user is trying to access, and a requirement representing the operation to authorize. All registered `IAuthorizationHandler`s are then invoked and if any of them succeed the authorization request succeeds. When trying to use this on a Blazor page to decide whether edit buttons should be shown on a post, this turned into $"numberOfAuthorizationHandlers" * "numberOfPostsOnPage"$ operations, made worse by certain handlers making database requests. While caching could be used to work around some database requests, it can't alleviate all of them.
 
@@ -467,7 +457,7 @@ public class AuthorizationService(IHttpContextAccessor httpContextAccessor)
 }
 ```
 
-This allows us to verify all access control logic in a single place and opens up a significant efficiency optimizations not possible with ASP.NET's authorization. 
+This allows us to verify all access control logic in a single place and opens up significant efficiency optimizations not possible with ASP.NET's authorization. 
 
 An example of the new possibilities is the ability to define access control rules as Entity Framework queries. This allows us to push authorization to the database level, which lets the database skip returning rows we know can't show up in response, while also keeping all logic in C\# and in a single file. The following example method takes a reference to the `Posts` database table and the current time, then applies a filter to only return rows the user is authorized to see.
 
@@ -487,37 +477,29 @@ The above EF query gets translated to the following SQL:
 // TODO: SQL of the above EF
 
 == OpenID Connect (OIDC) Authentication
-// not sure if these should be here.
-- AuthSCH
-- User info endpoint
 
+For authentication, StartSCH relies on an OpenID Connect Identity Provider called AuthSCH that is developed by and for the students of the Schönherz Dormitory. This allows the users to log in using the same account they use at numerous different sites developed at the dormitory. As AuthSCH supports EduID login, StartSCH users can also log in using EduID, by selecting it at the AuthSCH login screen.
+// TODO: User info endpoint & PéK claims
 
 == Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
 
-While working on a module for syncing content from the website of VIK HK (the Student Representatives(?) at the Faculty of Electrical Engineering and Informatics), https://vik.hk, I ran into an issue where certain requests sometimes took about a minute to return. After some investigation, I noticed that while `vik.hk` had DNS AAAA records, it wasn't actually listening for traffic on that address. This turned out to be a common issue with IPv4/IPv6 dual-stack services and is handled by browsers using a protocol called Happy Eyeballs defined in RFC.... While Happy Eyeballs is supposed to make loading sites faster by sending requests across both IPv4 and IPv6 transports in parallel and keeping whichever connection returns faster, it ... also handles issues like this.
+While working on a module for syncing content from the website of VIK HK (the Student Council of the Faculty of Electrical Engineering and Informatics), `vik.hk`, I ran into an issue where certain requests sometimes took about a minute to return. After some investigation, I noticed that while `vik.hk` had DNS AAAA records, it wasn't actually listening for traffic on that address. This turned out to be a common issue with IPv4/IPv6 dual-stack services and is handled by browsers using a protocol called Happy Eyeballs defined in RFC 6555 @rfc6555 and RFC 8305 @rfc8305. While Happy Eyeballs is supposed to make loading sites faster by sending requests across both IPv4 and IPv6 transports in parallel and keeping whichever connection returns faster, it ... also handles issues like this.
 
-- https://www.rfc-editor.org/rfc/rfc6555
-- https://www.rfc-editor.org/rfc/rfc8305
-
-Unfortunately ASP.NET Core does not implement the Happy Eyeballs protocol
-- https://slugcat.systems/post/24-06-16-ipv6-is-hard-happy-eyeballs-dotnet-httpclient/
-- https://github.com/dotnet/runtime/issues/26177 - Consider using Happy Eyeballs or similar in SocketsHttpHandler
-- https://github.com/dotnet/runtime/issues/87932
-- https://github.com/dotnet/runtime/issues/117548
+Unfortunately, ASP.NET Core does not implement the Happy Eyeballs protocol @slugcat-happy-eyeballs @dotnet-runtime-26177 @dotnet-runtime-87932 @dotnet-runtime-117548.
 
 After searching around for C\# implementations of Happy Eyeballs, none of them were comprehensive enough for my liking, so I decided to create my own based on them that aims to be closer to the one specified in the latter RFC.
 
-My Happy Eyeballs implementation is based on RFC8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms ... if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
+My Happy Eyeballs implementation is based on RFC 8305 @rfc8305, implementing it as closely as possible: it includes parallel DNS queries, gives IPv6 a 50 ms ... if IPv4 returns first, then tries each DNS response, alternating between IPv6 and IPv4, then returns whichever connects first, disposing of the unsuccessful connections.
 
 [diagram here?]
 
 == Encrypting Users' Sensitive Calendar Data
 
-StartSCH aims to store as little personally indentifiable information (PII) as possible, but the personal calendar editor feature requires working with the calendars of users, which if leaked could reveal a user's schedule. To guarantee that this does not happen, no plain calendar data is ever stored on disk by StartSCH: it's either only kept in memory or stored encrypted on the disk. This is made possible by storing the encryption key in the URL Google Calendar polls.
+StartSCH aims to store as little personally identifiable information (PII) as possible, but the personal calendar editor feature requires working with the calendars of users, which if leaked could reveal a user's schedule. To guarantee that this does not happen, no plain calendar data is ever stored on disk by StartSCH: it's either only kept in memory or stored encrypted on the disk. This is made possible by storing the encryption key in the URL Google Calendar polls.
 
 === Encrypted On-Disk Caching for iCalendar Data
 
-After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day. [source: https://etk.bme.hu, "Neptun operating time" in the sidebar] StartSCH originally handled this by returning an empty calendar for it, which in turn resulted in Google Calendar clearing all events for that calendar. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
+After using the calendar editor for a while, I noticed that Neptun events occasionally don't show up in my Google Calendar. The root cause of this was revealed to be that the Neptun instance of BME goes offline between 4:00 and 6:00 in the morning every day @bme-etk. StartSCH originally handled this by returning an empty calendar for it, which in turn resulted in Google Calendar clearing all events for that calendar. Neptun downtimes weren't an issue for Google Calendar, as without StartSCH as a proxy, it just retries the request later, without touching the events in the user's calendar.
 
 Solving this requires persisting events in StartSCH, so that when a source returns an error, StartSCH can return cached events to Google Calendar. A number of issues came up when I tried to solve this:
 - if we persist events in RAM, a server restart clears the cache and any requests run into the original issue
@@ -529,9 +511,9 @@ The solution I came up with is the following: derive the encryption key from the
 After each `.ics` request:
 1. Take the URL and the resulting iCalendar data.
 2. Derive two keys from the URL using a SHA256-based key-derivation function using different purposes: one key stored in the database and used as the lookup key for the cache, and another one used to encrypt the iCalendar data.
-3. Compress the the iCalendar data using deflate.
+3. Compress the iCalendar data using deflate.
 4. Encrypt the compressed iCalendar data using AES-GCM.
-5. Store the the lookup key (`UrlHash`) and the encrypted data (`Data`, `Nonce`, and `Tag`) in the database in the following table:
+5. Store the lookup key (`UrlHash`) and the encrypted data (`Data`, `Nonce`, and `Tag`) in the database in the following table:
 
 ```cs
 public class CachedIcsResponse
@@ -561,7 +543,7 @@ public static class CachedIcsCrypto
 }
 ```
 
-`DeriveLookupHash` turns an `.ics` URL into a hash that is used as the key in the database, `Encrypt` compresses and encrypt iCalendar data, `Decrypt` decrypts and decompresses.
+`DeriveLookupHash` turns an `.ics` URL into a hash that is used as the key in the database, `Encrypt` compresses and encrypts iCalendar data, `Decrypt` decrypts and decompresses.
 
 = Developer Experience <section-dx>
 
@@ -583,7 +565,7 @@ The `global.json` file is used to specify the .NET SDK version needed to run the
 }
 ```
 
-The above tells the `dotnet` command line interface (CLI) which SDKs a user should have to build StartSCH: at least 10.0.300, including newer minor versions, but not disallowing major version upgrades or pre-prelease, possibly unstable versions. If a contributor has the wrong SDK installed, running a `dotnet` CLI command explains the issue and guides them to documentation with additional help. This behavior can be easily tested using a Nix shell:
+The above tells the `dotnet` command line interface (CLI) which SDKs a user should have to build StartSCH: at least 10.0.300, including newer minor versions, but disallowing major version upgrades or pre-release, possibly unstable versions. If a contributor has the wrong SDK installed, running a `dotnet` CLI command explains the issue and guides them to documentation with additional help. This behavior can be easily tested using a Nix shell:
 
 ```sh
 # Enter a Nix shell with only the .NET 9 SDK installed
@@ -615,7 +597,7 @@ Learn about SDK resolution:
 https://aka.ms/dotnet/sdk-not-found
 ```
 
-Kir-Dev recently had an event where we tried to get some new contributors onboarded to the project and one major issue that came up was with setting up the SDK. I initally attributed that to the Linux package manager they used, but as I found out when writing this section, the actual issue was caused by having `"rollForward": "latestMajor"` in `global.json` which configures `dotnet` to use the latest SDK version installed on a developer's computer. While building an app using a newer SDK is possible, running it still requires a runtime with a matching major version. Testing this was also made easy using Nix: I installed SDK 11, `dotnet build` worked, `dotnet run` did not.
+Kir-Dev recently had an event where we tried to get some new contributors onboarded to the project and one major issue that came up was with setting up the SDK. I initially attributed that to the Linux package manager they used, but as I found out when writing this section, the actual issue was caused by having `"rollForward": "latestMajor"` in `global.json` which configures `dotnet` to use the latest SDK version installed on a developer's computer. While building an app using a newer SDK is possible, running it still requires a runtime with a matching major version. Testing this was also made easy using Nix: I installed SDK 11, `dotnet build` worked, `dotnet run` did not.
 
 All modern versions of the `dotnet` CLI also include support for checking installed .NET versions by running `dotnet --info`.
 
@@ -639,13 +621,13 @@ The above installs NPM dependencies and transpiles JS and CSS code as part of th
 
 == Setting up a Database
 
-The most common external service our apps rely on is a database, which in turn is the second biggest blocker for contributors. The biggest issue is installing a the database software and configuring it to accept connections from our app and configuring our app to connect to it. To solve this, StartSCH is supports SQLite as a database service in addition to PostgreSQL. This is possible partly because of Entity Framework and also because of the two systems using standard SQL.
+The most common external service our apps rely on is a database, which in turn is the second biggest blocker for contributors. The biggest issue is installing the database software and configuring it to accept connections from our app and configuring our app to connect to it. To solve this, StartSCH supports SQLite as a database service in addition to PostgreSQL. This is possible partly because of Entity Framework and also because of the two systems using standard SQL.
 
 When a new contributor first runs `dotnet run` without configuring a database connection, StartSCH will create a SQLite database and use it. Additionally migrations are applied automatically on startup, freeing up the contributor from having to worry about it.
 
 == Development Authentication
 
-Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to priviliged users, in development contributors need to be able to try out certain functionality gated by authorization. To ... this, when the ASP.NET runtime environment [https://learn.microsoft.com/en-us/aspnet/core/fundamentals/environments] is set to `Development`, a development authentication page is available that can be used get access to 5 sample pages.
+Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to privileged users, in development contributors need to be able to try out certain functionality gated by authorization. To ... this, when the ASP.NET runtime environment @aspnet-environments is set to `Development`, a development authentication page is available that can be used to get access to 5 sample pages.
 
 [image of `/authentication/dev`]
 
@@ -655,13 +637,13 @@ The development authentication page also allows new contributors to forego acqui
 
 While the database and identity provider credential setup took the most effort to create a fallback for, it might still be worth to note that StartSCH also works without configuring Kir-Mail or Web Push credentials:
 - As Kir-Mail is just an implementation of the `IEmailService` interface, when it's not configured, a simple `NoopEmailService` is registered instead of it, which logs the number of emails it was supposed to send.
-- Web Push only requires configuring VAPID (Voluntary Application Server Identification) [https://www.rfc-editor.org/info/rfc8292/] credentials which are only required by certain browsers [cite: https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe] and can therefore be left as empty, in which case the user's browser will just reject when attempting to subscribe to push notifications.
+- Web Push only requires configuring VAPID (Voluntary Application Server Identification) @rfc8292 credentials which are only required by certain browsers @mdn-pushmanager and can therefore be left as empty, in which case the user's browser will just reject when attempting to subscribe to push notifications.
 
 == Most Modules are Disabled in Development
 
-To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with the quick restarts common in development putting needless load on external services StartSCH interacts. The reason Pincér is the only enabled module is that it has explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
+To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with the quick restarts common in development putting needless load on external services StartSCH interacts with. The reason Pincér is the only enabled module is that it has an explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
 
-= Summary, results, idk
+= Summary and Results
 
 With the proliferation and advancement of AI-based agents, creating and maintaining new StartSCH modules can become fully automated. For example, when recently there was an issue with etk.bme.hu updating the URL of events, causing syncing to fail, the following prompt with the StartSCH codebase selected was enough to get an agent to diagnose the issue and suggest a fix:
 
@@ -674,3 +656,5 @@ Then I confirmed that it should apply the fix and asked it to open a pull reques
 = AI usage
 
 The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
+
+#bibliography("references.bib", title: "Irodalomjegyzék", style: "ieee")

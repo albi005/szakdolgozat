@@ -532,6 +532,12 @@
       align(center, block(above: 10pt, below: 12pt, it))
     }
 
+    show bibliography: it => {
+      set par(first-line-indent: 0pt, leading: 0.7em, spacing: 0.9em, justify: false)
+      set text(size: 11pt)
+      it
+    }
+
     body
   }
 
@@ -552,20 +558,15 @@
 
   // ===========================================================================
   // 8. IRODALOMJEGYZÉK / REFERENCES (IEEE style per AUT Section 3.8)
-  // Rendered automatically once at least one citation exists in the document.
   // ===========================================================================
   if bibliography-file != none {
-    context {
-      if query(cite).len() > 0 {
-        set par(first-line-indent: 0pt, leading: 0.7em, spacing: 0.9em, justify: false)
-        set text(size: 11pt)
-        bibliography(
-          bibliography-file,
-          title: bibliography-title,
-          style: "ieee",
-        )
-      }
-    }
+    set par(first-line-indent: 0pt, leading: 0.7em, spacing: 0.9em, justify: false)
+    set text(size: 11pt)
+    bibliography(
+      bibliography-file,
+      title: bibliography-title,
+      style: "ieee",
+    )
   }
 
   // ===========================================================================

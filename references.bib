@@ -1,22 +1,196 @@
 % Bibliography file (IEEE citation style, per BME VIK AUT Section 3.8).
 % Cite entries in thesis.typ using `@key` (e.g., `@rfc8305`).
-% The References chapter is rendered automatically once at least one entry is cited.
-%
-% Example entries:
-%
-% @misc{rfc8305,
-%   author = {David Schinazi and Tommy Pauly},
-%   title = {{Happy Eyeballs Version 2: Better Connectivity Using Concurrency}},
-%   howpublished = {RFC 8305, IETF},
-%   year = {2017},
-%   month = dec,
-%   url = {https://www.rfc-editor.org/rfc/rfc8305},
-%   urldate = {2026-12-06},
-% }
-%
-% @online{efcore-tph,
-%   author = {{Microsoft Learn}},
-%   title = {{Inheritance - EF Core: Table-per-hierarchy and discriminator configuration}},
-%   url = {https://learn.microsoft.com/en-us/ef/core/modeling/inheritance},
-%   urldate = {2026-12-06},
-% }
+
+@online{opentelemetry,
+  author = {{OpenTelemetry Authors}},
+  title = {{OpenTelemetry Documentation}},
+  url = {https://opentelemetry.io/docs/},
+  urldate = {2026-12-09},
+}
+
+@online{aspnet-otel,
+  author = {{Microsoft Learn}},
+  title = {{.NET observability with OpenTelemetry}},
+  url = {https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel},
+  urldate = {2026-12-09},
+}
+
+@online{signoz,
+  author = {{SigNoz}},
+  title = {{SigNoz -- Open-Source Observability Platform}},
+  url = {https://signoz.io/},
+  urldate = {2026-12-09},
+}
+
+@online{jaeger,
+  author = {{Jaeger Authors}},
+  title = {{Jaeger: Open Source, Distributed Tracing Platform}},
+  url = {https://www.jaegertracing.io/},
+  urldate = {2026-12-09},
+}
+
+@online{grafana-tempo,
+  author = {{Grafana Labs}},
+  title = {{Grafana Tempo Documentation}},
+  url = {https://grafana.com/docs/tempo/latest/},
+  urldate = {2026-12-09},
+}
+
+@online{efcore-tph,
+  author = {{Microsoft Learn}},
+  title = {{Inheritance -- EF Core: Table-per-hierarchy and discriminator configuration}},
+  url = {https://learn.microsoft.com/en-us/ef/core/modeling/inheritance#table-per-hierarchy-and-discriminator-configuration},
+  urldate = {2026-12-09},
+}
+
+@online{blazor-navigation,
+  author = {{Microsoft Learn}},
+  title = {{ASP.NET Core Blazor routing and navigation -- Enhanced navigation and form handling}},
+  url = {https://learn.microsoft.com/en-us/aspnet/core/blazor/fundamentals/navigation#enhanced-navigation-and-form-handling},
+  urldate = {2026-12-09},
+}
+
+@online{mdn-bfcache,
+  author = {{MDN Web Docs}},
+  title = {{bfcache -- MDN Web Docs Glossary}},
+  url = {https://developer.mozilla.org/en-US/docs/Glossary/bfcache},
+  urldate = {2026-12-09},
+}
+
+@online{webdev-bfcache,
+  author = {Philip Walton and Barry Pollard},
+  title = {{Back/forward cache}},
+  organization = {web.dev},
+  url = {https://web.dev/articles/bfcache},
+  urldate = {2026-12-09},
+}
+
+@online{aspnetcore-default-antiforgery,
+  author = {{.NET Foundation}},
+  title = {{ASP.NET Core Source Code: DefaultAntiforgery.cs}},
+  url = {https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Antiforgery/src/Internal/DefaultAntiforgery.cs},
+  urldate = {2026-12-09},
+}
+
+@online{aspnetcore-razor-invoker,
+  author = {{.NET Foundation}},
+  title = {{ASP.NET Core Source Code: RazorComponentEndpointInvoker.cs}},
+  url = {https://github.com/dotnet/aspnetcore/blob/28bad7ae10cb640ae393f7d3f53fb7e298a8765d/src/Components/Endpoints/src/RazorComponentEndpointInvoker.cs#L73},
+  urldate = {2026-12-09},
+}
+
+@online{aspnetcore-issue-54464,
+  author = {{dotnet/aspnetcore}},
+  title = {{Issue \#54464: Static SSR Blazor pages set Cache-Control: no-store}},
+  url = {https://github.com/dotnet/aspnetcore/issues/54464},
+  urldate = {2026-12-09},
+}
+
+@online{chromium-bfcache,
+  author = {{The Chromium Authors}},
+  title = {{Chromium Source Code: BackForwardCacheImpl (kDefaultTimeToLiveInBackForwardCacheInSeconds)}},
+  url = {https://chromium.googlesource.com/chromium/src/+/refs/heads/main/content/browser/renderer_host/back_forward_cache_impl.cc},
+  urldate = {2026-12-09},
+}
+
+@online{mdn-web-components,
+  author = {{MDN Web Docs}},
+  title = {{Web Components}},
+  url = {https://developer.mozilla.org/en-US/docs/Web/API/Web_components},
+  urldate = {2026-12-09},
+}
+
+@online{blazor-render-outside,
+  author = {{Microsoft Learn}},
+  title = {{Render Razor components outside of ASP.NET Core}},
+  url = {https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-components-outside-of-aspnetcore},
+  urldate = {2026-12-09},
+}
+
+@online{aspnet-resource-auth,
+  author = {{Microsoft Learn}},
+  title = {{Resource-based authorization in ASP.NET Core}},
+  url = {https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resource-based},
+  urldate = {2026-12-09},
+}
+
+@misc{rfc6555,
+  author = {Dan Wing and Andrew Yourtchenko},
+  title = {{Happy Eyeballs: Success with Dual-Stack Hosts}},
+  howpublished = {RFC 6555, IETF},
+  year = {2012},
+  month = apr,
+  url = {https://www.rfc-editor.org/rfc/rfc6555},
+  urldate = {2026-12-09},
+}
+
+@misc{rfc8305,
+  author = {David Schinazi and Tommy Pauly},
+  title = {{Happy Eyeballs Version 2: Better Connectivity Using Concurrency}},
+  howpublished = {RFC 8305, IETF},
+  year = {2017},
+  month = dec,
+  url = {https://www.rfc-editor.org/rfc/rfc8305},
+  urldate = {2026-12-09},
+}
+
+@online{slugcat-happy-eyeballs,
+  author = {PJB3005},
+  title = {{IPv6 is hard: Happy Eyeballs for .NET HttpClient}},
+  year = {2024},
+  month = jun,
+  url = {https://slugcat.systems/post/24-06-16-ipv6-is-hard-happy-eyeballs-dotnet-httpclient/},
+  urldate = {2026-12-09},
+}
+
+@online{dotnet-runtime-26177,
+  author = {{dotnet/runtime}},
+  title = {{Issue \#26177: Consider using Happy Eyeballs or similar in SocketsHttpHandler}},
+  url = {https://github.com/dotnet/runtime/issues/26177},
+  urldate = {2026-12-09},
+}
+
+@online{dotnet-runtime-87932,
+  author = {{dotnet/runtime}},
+  title = {{Issue \#87932: SocketsHttpHandler Happy Eyeballs tracking}},
+  url = {https://github.com/dotnet/runtime/issues/87932},
+  urldate = {2026-12-09},
+}
+
+@online{dotnet-runtime-117548,
+  author = {{dotnet/runtime}},
+  title = {{Issue \#117548: Happy Eyeballs support in .NET networking}},
+  url = {https://github.com/dotnet/runtime/issues/117548},
+  urldate = {2026-12-09},
+}
+
+@online{bme-etk,
+  author = {{BME Életpálya és Tanulmányi Központ}},
+  title = {{Neptun operating time}},
+  url = {https://etk.bme.hu},
+  urldate = {2026-12-09},
+}
+
+@online{aspnet-environments,
+  author = {{Microsoft Learn}},
+  title = {{Use multiple environments in ASP.NET Core}},
+  url = {https://learn.microsoft.com/en-us/aspnet/core/fundamentals/environments},
+  urldate = {2026-12-09},
+}
+
+@misc{rfc8292,
+  author = {Martin Thomson and Peter Beverloo},
+  title = {{Voluntary Application Server Identification (VAPID) for Web Push}},
+  howpublished = {RFC 8292, IETF},
+  year = {2017},
+  month = nov,
+  url = {https://www.rfc-editor.org/info/rfc8292/},
+  urldate = {2026-12-09},
+}
+
+@online{mdn-pushmanager,
+  author = {{MDN Web Docs}},
+  title = {{PushManager: subscribe() method}},
+  url = {https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe},
+  urldate = {2026-12-09},
+}

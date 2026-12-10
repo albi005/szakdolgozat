@@ -35,7 +35,9 @@
   show-list-of-figures: false,
   show-list-of-tables: false,
 
-  bibliography-file: "references.bib",
+  // Bibliography lives at the end of `thesis.typ` so the Typst LSP resolves
+  // citations, hover, and go-to-definition (`gd`) directly when editing it.
+  bibliography-file: none,
   bibliography-title: "Irodalomjegyzék",
 
   // Mandatory BME VIK Generative AI Declaration (Függelék).
