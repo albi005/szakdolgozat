@@ -61,7 +61,7 @@ For a deeper explanation of Blazor's different render modes and deeper examples 
 
 == Lit
 
-Lit is a JavaScript library created by Google for simplifying the development of Web Components. It allows defining declarative components in vanilla JavaScript using JavaScript's template literals [https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals] feature, and thus does not require a compilation step at build time.
+Lit is a JavaScript library created by Google for simplifying the development of Web Components. It allows defining declarative components in vanilla JavaScript using JavaScript's template literals @mdn-template-literals feature, and thus does not require a compilation step at build time.
 
 == TypeScript
 
@@ -74,10 +74,9 @@ The cutting edge of tooling for the JavaScript ecosystem, one of the fastest Jav
 #figure(
   image("assets/bun_install.png"),
   caption: [
-    Image from bun.com comparing package installation speeds with other package managers, showing Bun being an order of magnitude faster with a warm cache.
+    Image from bun.com comparing package installation speeds with other package managers, showing Bun being an order of magnitude faster with a warm cache @bun.
   ],
 )
-[source: https://bun.com/]
 
 Bun is used in StartSCH to install packages from the NPM (Node Package Manager) registry and to transpile, minify, and bundle TypeScript and CSS.
 
@@ -138,13 +137,13 @@ This setup instruments the whole app, including logs, metrics and traces. At run
 
 OpenTelemetry requires a number of services to be running in our cluster. These services are responsible for storing the telemetry data and making it available for human consumption. I wanted a comprehensive setup, that can be reused by our other apps.
 
-There are all-in-one solutions for telemetry, for example SigNoz [link], but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger [?] seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up [?].
+There are all-in-one solutions for telemetry, for example SigNoz @signoz, but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger @jaeger seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up @grafana-tempo.
 
 While Kubernetes was designed to accommodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
 
 == Nix package manager
 
-The Nix package manager [https://nixos.org/] is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` [https://nix.dev/manual/nix/2.18/command-ref/nix-shell] feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
+The Nix package manager @nixos is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` @nix-shell feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
 
 = Model <section-model>
 
@@ -324,7 +323,7 @@ ASP.NET returns `no-store` for every Blazor page, which explains why it wasn't u
 #figure(
     image("assets/chrome_bfcache_page.png"),
     caption: [
-        An image of the Back/forward cache page in Chrome's DevTools showing the page being ineligible for the bfcache. As Chrome has recently started allowing caching of `no-store` pages [https://developer.chrome.com/docs/web-platform/bfcache-ccns], I had to use the `--disable-features=CacheControlNoStoreEnterBackForwardCache` flag to reproduce the issue.
+        An image of the Back/forward cache page in Chrome's DevTools showing the page being ineligible for the bfcache. As Chrome has recently started allowing caching of `no-store` pages @chrome-bfcache-ccns, I had to use the `--disable-features=CacheControlNoStoreEnterBackForwardCache` flag to reproduce the issue.
     ]
 )
 
@@ -401,7 +400,12 @@ Admin pages, such as the ones used to edit posts and events, contain a significa
 
 Using server-rendering on these pages allowed me to write less code without compromising on the user's experience.
 
-#image("assets/post_editor.png") [Image of the post editor page showing a live preview of the post]
+#figure(
+  image("assets/post_editor.png"),
+  caption: [
+    The post editor page showing a live preview of the post.
+  ],
+)
 
 == Interactive WebAssembly Rendering in the Calendar Editor
 
@@ -725,34 +729,46 @@ While Blazor certainly has quirks and very specific syntax for edge-cases (such 
 
 StartSCH has been deployed at `start.sch.bme.hu` for the last one and a half years and has seen continuous growth over that time, as evidenced by statistics from the Google Search Console, with a clear peak around the start of the spring semester:
 
-#image("assets/search_console_clicks_graph.png") [Graph from Google Search Console showing the increase of clicks over time]
+#figure(
+  image("assets/search_console_clicks_graph.png"),
+  caption: [
+    Graph from Google Search Console showing the increase of clicks over time.
+  ],
+)
 
 It has become a top result for searches relating to university information and dormitory events:
 
-|Top queries|Clicks|
-|---|---|
-|bme diplomaosztó 2026|87|
-|startsch|67|
-|bme gpk tanulmányi ösztöndíj 2026|22|
-|sch qpa|14|
-|bme pótfelvételi 2026|13|
-|bme sportösztöndíj|13|
-|sch|8|
-|bme gpk tanulmányi ösztöndíj eredmények|8|
-|bme gpk tanulmányi ösztöndíj|7|
-|bme gpk diplomaosztó 2026|7|
-|bme vbk diplomaosztó 2026|7|
-|start sch|7|
-|sch body|6|
-|schönherz qpa|6|
-|bme kjk zh naptár|5|
-|bme vik ösztöndíj 2026|5|
-|bme tanulmányi ösztöndíj|4|
-|bme ösztöndíj összege|4|
-|diplomaosztó bme 2026|4|
-[Search queries for StartSCH resulting in the most clicks from Google Search Console]
+#figure(
+  table(
+    columns: (auto, auto),
+    align: (left, right),
+    table.header([*Top queries*], [*Clicks*]),
+    [bme diplomaosztó 2026], [87],
+    [startsch], [67],
+    [bme gpk tanulmányi ösztöndíj 2026], [22],
+    [sch qpa], [14],
+    [bme pótfelvételi 2026], [13],
+    [bme sportösztöndíj], [13],
+    [sch], [8],
+    [bme gpk tanulmányi ösztöndíj eredmények], [8],
+    [bme gpk tanulmányi ösztöndíj], [7],
+    [bme gpk diplomaosztó 2026], [7],
+    [bme vbk diplomaosztó 2026], [7],
+    [start sch], [7],
+    [sch body], [6],
+    [schönherz qpa], [6],
+    [bme kjk zh naptár], [5],
+    [bme vik ösztöndíj 2026], [5],
+    [bme tanulmányi ösztöndíj], [4],
+    [bme ösztöndíj összege], [4],
+    [diplomaosztó bme 2026], [4],
+  ),
+  caption: [
+    Search queries for StartSCH resulting in the most clicks from Google Search Console.
+  ],
+)
 
-This data and talking with other students has shown that there is a need for StartSCH, giving me motivatio to keep working on it.
+This data and talking with other students has shown that there is a need for StartSCH, giving me motivation to keep working on it.
 
 == Future Work with AI Agents
 
@@ -763,8 +779,6 @@ check startsch logs using kubectl (already set up, startsch is in the startsch n
 ```
 
 Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
-
----
 
 = AI usage
 
