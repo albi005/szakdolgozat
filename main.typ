@@ -8,16 +8,16 @@
 #import "template.typ": aut-thesis
 
 #show: aut-thesis.with(
-  title: "Automatikus hír- és eseményaggregátor webalkalmazás fejlesztése",
-  author: "Ragány-Németh Albert",
-  supervisor: "Albert István",
-  thesis-type-acc: "szakdolgozatot",
-  university: "Budapesti Műszaki és Gazdaságtudományi Egyetem",
-  faculty: "Villamosmérnöki és Informatikai Kar",
-  department: "Automatizálási és Alkalmazott Informatikai Tanszék",
+  title: "Development of a Web Application for an Automatic News and Event Aggregator",
+  author: "Albert Ragány-Németh",
+  supervisor: "István Albert",
+  thesis-type: "BSc thesis",
+  university: "Budapest University of Technology and Economics",
+  faculty: "Faculty of Electrical Engineering and Informatics",
+  department: "Department of Automation and Applied Informatics",
   city: "Budapest",
   year: "2026",
-  declaration-date: "2026. december 11.",
+  declaration-date: "11 December 2026",
   logo: "assets/bme_logo.pdf",
 
   // Approved Task Description downloaded from https://diplomaterv.vik.bme.hu/
@@ -39,29 +39,29 @@
   // Bibliography lives at the end of `thesis.typ` so the Typst LSP resolves
   // citations, hover, and go-to-definition (`gd`) directly when editing it.
   bibliography-file: none,
-  bibliography-title: "Irodalomjegyzék",
+  bibliography-title: "Bibliography",
 
-  // Mandatory BME VIK Generative AI Declaration (Függelék).
+  // Mandatory BME VIK Generative AI Declaration (Appendix).
   // Set `used: true` or `used: false` and fill in the relevant rows before submission.
   show-ai-declaration: true,
   ai-declaration: (
     used: none, // Set to `true` or `false` before submission
     entries: (
-      // Példa (a `= AI usage` jegyzeteid átemelése beadás előtt):
+      // Example:
       // ideas: (
       //   tools: [Gemini 3 Pro (Google AI Studio)],
-      //   sections: [4.5. fejezet],
-      //   proportion: [~X%],
-      //   prompt: [A naptár-gyorsítótár titkosítási tervezéséhez használt prompt összefoglalása.],
+      //   sections: [Section 7.5.1],
+      //   proportion: [\~X%],
+      //   prompt: [Brief summary of the prompt.],
       // ),
       // code: (
       //   tools: [DeepSeek V4 (OpenCode)],
-      //   sections: [4.5. fejezet],
-      //   proportion: [~X%],
-      //   prompt: [A CachedIcsCrypto implementálásához használt prompt összefoglalása.],
+      //   sections: [Section 7.5.1],
+      //   proportion: [\~X%],
+      //   prompt: [Brief summary of the prompt.],
       // ),
       :
-      ),
+    ),
     aggregated: [],
     justification: [],
   ),

@@ -931,4 +931,4 @@ Then I confirmed that it should apply the fix and asked it to open a pull reques
 - The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
 - The Happy Eyeballs sequence diagram was created by Gemini 4 Neon running in Antigravity with T3 Code.
 
-#bibliography("references.bib", title: "Irodalomjegyzék", style: "ieee")
+#bibliography("references.bib", title: "Bibliography", style: "ieee")
