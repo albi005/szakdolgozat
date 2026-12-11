@@ -17,7 +17,7 @@
   department: "Automatizálási és Alkalmazott Informatikai Tanszék",
   city: "Budapest",
   year: "2026",
-  declaration-date: "2026. december ...",
+  declaration-date: "2026. december 11.",
   logo: "assets/bme_logo.pdf",
 
   // Approved Task Description downloaded from https://diplomaterv.vik.bme.hu/
@@ -61,7 +61,7 @@
       //   prompt: [A CachedIcsCrypto implementálásához használt prompt összefoglalása.],
       // ),
       :
-    ),
+      ),
     aggregated: [],
     justification: [],
   ),

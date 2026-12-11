@@ -29,7 +29,7 @@ StartSCH has been running in production at `start.sch.bme.hu` on Kubernetes with
 
 = Introduction
 
-Keeping up with the myriad of information ... to them is one of the hardest parts of a university student's life: information about university responsibilities, the various opportunities, and general news can become daunting and nearly impossible, as these are scattered across different websites, emails, and apps, and without a way to let the student decide on what they are interested in and when they want to be notified.
+Keeping up with the myriad of information relevant to them is one of the hardest parts of a university student's life: information about university responsibilities, the various opportunities, and general news can become daunting and nearly impossible, as these are scattered across different websites, emails, and apps, and without a way to let the student decide on what they are interested in and when they want to be notified.
 
 The Schönherz Dormitory I currently live in is famous for having a vibrant community with numerous interesting events happening throughout the semester, but with no simple way to keep track of them.
 
@@ -37,7 +37,7 @@ After experiencing these, I wanted to build an application that can solve them.
 
 In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to create a website that helps students keep track of all kinds of information live, while giving them the necessary tools to customize it to their needs. It does this by providing a platform for news and events that is able to automatically synchronize content from any website a student might be interested in, organized into sources and categories, with options to receive notifications in the form of email or browser-based notifications.
 
-In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the apps should fulfill, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the app should fulfill, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
 
 = Technology <section-technology>
 
@@ -73,9 +73,9 @@ For data access, StartSCH uses Entity Framework Core (EF), the object-relational
 
 Blazor is a frontend framework for ASP.NET Core, letting developers build web applications with all business logic and user interfaces defined in a mix of C\# and HTML. The core concept of Blazor are components, self-contained pieces of the user interface that are composable.
 
-The benefits of developing with Blazor are that it lets developers stay keep using the same development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
+The benefits of developing with Blazor are that it lets developers keep using the same development environment that was used to build the backend of their website, being able to use the same language both for the backend and the frontend, and being able to share code between the frontend and the backend of an app.
 
-The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading and initializing the full WebAssembly-based runtime in the user's browser can take tens of seconds on low-power devices or with an unreliable connection, or they can choose server-side Blazor, where all events have to travel through a WebSocket connection between the client and the server before updating the page, making it seem sluggish on a slower network.
+The only major issue with Blazor is that it is not possible to create optimized apps for clients without a sufficiently reliable network connection. Developers can either choose Blazor WebAssembly, where loading nearly 10 megabytes of WebAssembly code and initializing the .NET runtime in the user's browser takes more than 3 seconds even in optimal conditions (1 Gb/s internet, stable \~10 ms ping, and a desktop computer) and tens of seconds on low-power devices or with an unreliable connection such as a train with spotty internet or they can choose server-side Blazor, where all user-initiated events have to travel through a SignalR WebSocket connection to the server to be processed before DOM updates are sent back, making the UI seem sluggish on a slower network.
 
 While the recent addition of static server-side rendering support to Blazor can improve on these issues, it requires custom JavaScript code for client-side interactivity, which goes against the primary benefit of Blazor: being able to use a single programming language.
 
@@ -119,24 +119,9 @@ While browser-based notifications are slightly less reliable than the ones sent 
 
 OpenID Connect (OIDC) is the protocol used when adding external log-in, such as "Sign in with Google" or "Sign in with Apple". StartSCH uses an OIDC provider called AuthSCH for user authentication.
 
-// TODO: don't know where to put this. do we just remove?
-== Client-Side JavaScript and Web Components
-
-StartSCH requires small client-side interactions, that Blazor cannot accomplish. Blazor's WebAssembly render mode requires loading nearly 10 megabytes of WebAssembly code, and the .NET runtime must initialize in the user's browser on each page-load, taking more than 3 seconds in optimal conditions with 1 Gb/s internet, stable \~10ms ping to the server, and a desktop computer. Considering StartSCH needs to be usable in any conditions, including places like trains with spotty internet, WebAssembly wouldn't provide the experience users would expect.
-
-An alternative provided by Blazor is its server-side interactive render mode, where it uses SignalR to send all user-initiated events to the server, where these events get processed, after which the server sends back updates to the DOM. Server mode causes a small delay between user interactions and results showing up in the UI. This delay is significantly amplified in the conditions detailed above, making server-rendering not an option.
-
-Taking inspiration from more classic websites, StartSCH uses JavaScript (JS) for client-side interactions on its commonly used pages.
-
-While JavaScript has seen significant investments in capabilities in recent years, one area it falls behind out of the box is type-safety. Nowadays the industry standard for adding type-safety to JS is the TypeScript (TS) language developed by Microsoft. TS is a superset of JS, adding a type-system and type-annotations to the language, which in turn can be used to type-check the code, surfacing any errors caused by wrong type usage, before the transpiled JS code ever runs in a user's browser.
-
-== Kubernetes
-== OpenTelemetry
-
-// TODO: split into Tech/Kubernetes and move the rest to a Deployment chapter
 == Production Deployment: Kubernetes
 
-The production version of StartSCH is deployed using Kubernetes. Below I'll explain why it was necessary and how StartSCH utilizes it to improve the developer experience, monitoring and reliability.
+Kubernetes is an open-source container orchestration platform for automating the deployment, scaling, and management of containerized applications. The production version of StartSCH is deployed using Kubernetes. Below I'll explain why it was necessary and how StartSCH utilizes it to improve the developer experience, monitoring and reliability.
 
 === Metrics, Logs and Traces: OpenTelemetry
 
@@ -170,7 +155,7 @@ OpenTelemetry requires a number of services to be running in our cluster. These 
 
 There are all-in-one solutions for telemetry, for example SigNoz @signoz, but those didn't appear to be as widely used across the industry, as opposed to solutions comprised of multiple projects. The most commonly used tools I found for implementing an OpenTelemetry-compatible stack were the OpenTelemetry Collector, Prometheus, Loki, and Grafana. These cover, in order: relaying this data to the storage backends, storing metrics, storing logs, and letting the user conveniently access the data. For storing traces, Jaeger @jaeger seemed like the most commonly used project, but I decided on using the trace storage backend developed by the makers of Grafana, Tempo, as it was easier to set up @grafana-tempo.
 
-While Kubernetes was designed to accommodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all of its configuration in a Git repository, and enforces it by overwriting any modifications to Kubernetes resources created by Argo CD.
+While Kubernetes was designed to accommodate micro-services like these, it doesn't provide a way to reliably manage them out of the box. For this I decided on setting up a GitOps solution using Argo CD. Argo CD requires storing all Kubernetes configuration in a Git repository, and enforces that rule by overwriting manual modifications to Kubernetes resources managed by Argo CD.
 
 == Nix package manager
 
@@ -253,7 +238,10 @@ This section contains an overview of the model used by StartSCH to represent its
 
 The following diagram shows the tables, their columns, and relationships in the database:
 
-#image("assets/db.svg")
+#figure(
+  image("assets/db.svg"),
+  caption: [Overview of the database schema of StartSCH, showing tables, columns, and relationships.],
+)
 
 === Core Model
 
@@ -323,6 +311,8 @@ classDiagram
 
 = Backend <section-backend>
 
+This chapter describes StartSCH's backend architecture, focusing on its modular synchronization framework and custom database-backed background task queue.
+
 == Modules
 
 Modules are responsible for syncing data from external sites, by making HTTP requests, then updating the database.
@@ -346,7 +336,7 @@ The `AddModule` function also determines whether a given module is enabled by re
 
 === Synchronization Jobs
 
-Synchronization jobs (called poll jobs in the code) contain the actual logic for the syncing done by modules. They are registered by modules in their `RegisterPollJobs` methods. The below sample code registers a sychronization job defined in the `VikBmeHuPollJob` class to run every 2 hours:
+Synchronization jobs (called poll jobs in the code) contain the actual logic for the syncing done by modules. They are registered by modules in their `RegisterPollJobs` methods. The below sample code registers a synchronization job defined in the `VikBmeHuPollJob` class to run every 2 hours:
 
 ```cs
 public void RegisterPollJobs(PollJobService pollJobService)
@@ -365,13 +355,13 @@ A synchronization job is free to decide on how to accomplish the synchronization
 
 ==== CMSch Synchronization
 
-CMSch is a project developed by Kir-Dev, a web development group at our dormitory, for providing the website of the numerous events organized there. CMSch is a Spring Boot app with an single-page app frontend. StartSCH contains a list of the frontend URL of a number of CMSch instances. It then registers a synchronization job for each of them that runs every 30 minutes and:
+CMSch is a project developed by Kir-Dev, a web development group at our dormitory, for providing the website of the numerous events organized there. CMSch is a Spring Boot app with a single-page app frontend. StartSCH contains a list of the frontend URL of a number of CMSch instances. It then registers a synchronization job for each of them that runs every 30 minutes and:
 
 1. Requests the `index.html` and extracts the backend API's address from it.
 2. Reads its `/api/app` JSON endpoint containing the CMSch configuration telling us which features are enabled.
-3. Decides on a title for the event based on a certain sources, such as the `<title>` element of the `index.html`, or the fields in `/api/app`.
+3. Decides on a title for the event based on certain sources, such as the `<title>` element of the `index.html`, or the fields in `/api/app`.
 4. Creates or updates the `Page` record in the database.
-5. Creates or update an root `Event` record, choosing to create a new one after around two and a half months of inactivity on the site.
+5. Creates or updates a root `Event` record, choosing to create a new one after around two and a half months of inactivity on the site.
 6. If enabled, requests news posts and events from it and adds new entities to the DB, updates existing ones and removes any that are no longer returned by the CMSch instance.
 
 
@@ -446,11 +436,9 @@ Once I had that, I went on to investigate why ASP.NET was setting that header. U
 
 Searching for `no-store` and skipping unit tests led me to `DefaultAntiforgery.SetDoNotCacheHeaders` @aspnetcore-default-antiforgery which does the exact thing I was looking for: sets `Cache-Control` to `no-store`. `SetDoNotCacheHeaders` is then called by `DefaultAntiforgery.GetAndStoreTokens` @aspnetcore-default-antiforgery, which in turn is called by a `Response.OnStarting` hook registered by Blazor's `RazorComponentEndpointInvoker` @aspnetcore-razor-invoker. This means that anytime ASP.NET serves a Blazor page, the `no-store` header is set.
 
-The `GetAndStoreTokens` method was originally supposed to be used on pages with forms to acquire antiforgery tokens which are used to validate form requests against cross-site request forgery (XSRF) attacks, and at the same time mark the page as uncacheable. But as ASP.NET can't know before starting the HTTP response whether a given Blazor page will contain a form, it requests the antiforgery tokens every time and in turn marks any Blazor page as uncacheable.
+The `GetAndStoreTokens` method was originally supposed to be used on pages with forms to acquire antiforgery tokens which are used to validate form requests against cross-site request forgery (XSRF) attacks, and at the same time mark the page as uncacheable. But as ASP.NET can't know before starting the HTTP response whether a given Blazor page will contain a form, it requests the antiforgery tokens every time and in turn marks any Blazor page as uncacheable. An issue documenting this is open in the ASP.NET Core GitHub repository @aspnetcore-issue-54464.
 
-An issue documenting this is open in the ASP.NET Core GitHub repository (`dotnet/aspnetcore#54464`) @aspnetcore-issue-54464. // TODO: check formatting
-
-I solved this using a simple ASP.NET middleware, that registers for the same hook, but will run after Blazor's, and can therefore override the value set by Blazor:
+I worked around this using a simple ASP.NET middleware, that registers for the same hook, but will run after Blazor's, and can therefore override the value set by Blazor:
 
 ```cs
 app.Use((context, next) =>
@@ -466,7 +454,7 @@ app.Use((context, next) =>
 });
 ```
 
-This decreases security slightly as all browsers will now be able to cache pages with sensitive content, but as the cache timeout is only 10 minutes in Chromium @chromium-bfcache, it was a worthwhile tradeoff for user experience.
+This decreases security slightly as all browsers will now be able to cache pages with sensitive content, but as the cache timeout is usually low for bfcache, (only 10 minutes in Chromium @chromium-bfcache), it was a worthwhile tradeoff for user experience.
 
 === Client-Side Interactivity on Static Pages
 
@@ -566,6 +554,8 @@ StartSCH relies on the Google Fonts service for loading fonts, but this means th
 Loading fonts from Google Fonts is done by adding a stylesheet link to the HTML document. When a user's browser requests that stylesheet, the Google Fonts API returns CSS code with links to the actual font files. As these font file links are marked with a high cache time (usually one year), I decided to cache the CSS results on the server and inline them in the HTML page, saving the browser from a round-trip each time a page loads.
 
 = Security and Reliability <section-security-and-reliability>
+
+This chapter covers the measures taken to keep StartSCH secure and reliable, including HTML sanitization, centralized authorization, OpenID Connect authentication, IPv6 connection handling, and encrypted calendar caching.
 
 == Cross-Site Scripting (XSS) Mitigation and Markdown to HTML Conversion
 
@@ -684,7 +674,7 @@ builder.Services.AddOptions<OpenIdConnectOptions>(Constants.AuthSchAuthenticatio
     }));
 ```
 
-`UserInfoService` then creates or updates the `User` record in the database, and then as the user info endpoint returns `Page` data from PéK, it also creates or updates those `Pages`. Once these complete, the user receives admin access to any pages where, based on AuthSCH, they have a priviliged title.
+`UserInfoService` then creates or updates the `User` record in the database, and then as the user info endpoint returns `Page` data from PéK, it also creates or updates those `Pages`. Once these complete, the user receives admin access to any pages where, based on AuthSCH, they have a privileged title.
 
 == Handling IPv6 Issues with a Custom Happy Eyeballs Implementation
 
@@ -860,7 +850,12 @@ When a new contributor first runs `dotnet run` without configuring a database co
 
 Currently, users' access to edit content is determined based on the data returned by AuthSCH at login, which in turn receives its data from PéK (Profile and Groups), our administration system. While this works as intended in production by restricting access only to privileged users, in development contributors need to be able to try out certain functionality gated by authorization. To facilitate this, when the ASP.NET runtime environment @aspnet-environments is set to `Development`, a development authentication page is available that can be used to get access to 5 sample pages.
 
-[image of `/authentication/dev`]
+#figure(
+    image("assets/dev_auth_page.png"),
+    caption: [
+        The StartSCH development authentication page, with a list of selectable test Pages, and a tip on how to configure AuthSCH, triggered by clicking the primary sign-in button without AuthSCH being configured.
+    ]
+)
 
 The development authentication page also allows new contributors to forego acquiring an AuthSCH credential and can just use the development authentication instead, saving them even more time and effort.
 
