@@ -10,7 +10,7 @@ Az egyetem körüli hírek, határidők és a kollégium eseményeinek követés
 
 A StartSCH egy ASP.NET Core monolit alkalmazás, ami Blazort, Entity Framework Core-t és PostgreSQL-t vagy SQLite-ot használ. Dolgozatomban bemutatom a Blazor különböző renderelési módjainak előnyeit és hátrányait, és példákon keresztül mutatom meg, hogy mikor a legérdemesebb őket használni: statikus szerveroldali renderelés Lit webkomponensekkel és HTMX-szel kiegészítve a nyilvánosan elérhető oldalakon, interaktív szerveroldali renderelés az adminoldalakon és interaktív kliensoldali renderelés WebAssembly-vel a személyes naptárszerkesztőben. Továbbá bemutatok egy hibát az ASP.NET-ben, ami miatt nem működik a böngészők back/forward cache funkciója, lassítva az alkalmazást és rontva a felhasználói élményt, majd mutatok egy megoldást rá.
 
-A külső oldalakkal való periodikus szinkronizáció ki- és bekapcsolható modulokon keresztül van implementálva, míg az értesítések megbízhatóságában és hatékony működésében egy saját fejlesztésű, SQL adatbázis-alapú üzenetsor segít, ami biztosítja az atomikus működést és különböző teljesítmény-optimalizációkat tesz lehetővé. A StartSCH az XSS sebezhetőségek elkerülése érdekében a külső oldalakról vagy a felhasználóktól származó tartalmakat csak HTML sanitization után jeleníti meg, centralizálja az autorizációs szabályokat, miközben lehetővé teszi azok beágyazását adatbázis-lekérdezésekbe, javítva azok teljesítményét. Emellett integrálva van az AuthSCH és a PéK szolgáltatásokkal OpenID Connect segítségével, tartalmaz egy saját, RFC 8305-alapú Happy Eyeballs implementációt a hibás IPv6 DNS hirdetések kezelésére, és védi a felhasználói adatokat azáltal, hogy a személyes naptárakat titkosítva tárolja. A projekt egyik fontos célja, hogy minél könnyebb legyen a fejlesztése, ennek érdekében klónozás után egyetlen paranccsal futtatható.
+A külső oldalakkal való periodikus szinkronizáció ki- és bekapcsolható modulokon keresztül van implementálva, míg az értesítések megbízhatóságában és hatékony működésében egy saját fejlesztésű, SQL adatbázis-alapú üzenetsor segít, ami biztosítja az atomikus működést és különböző teljesítmény-optimalizációkat tesz lehetővé. A StartSCH a cross-site scripting sebezhetőségek elkerülése érdekében a külső oldalakról vagy a felhasználóktól származó tartalmakat csak HTML sanitization után jeleníti meg, centralizálja az autorizációs szabályokat, miközben lehetővé teszi azok beágyazását adatbázis-lekérdezésekbe, javítva azok teljesítményét. Emellett integrálva van az AuthSCH és a PéK szolgáltatásokkal OpenID Connect segítségével, tartalmaz egy saját, RFC 8305-alapú Happy Eyeballs implementációt a hibás IPv6 DNS hirdetések kezelésére, és védi a felhasználói adatokat azáltal, hogy a személyes naptárakat titkosítva tárolja. A projekt egyik fontos célja, hogy minél könnyebb legyen a fejlesztése, ennek érdekében klónozás után egyetlen paranccsal futtatható.
 
 A StartSCH már másfél éve fut a `start.sch.bme.hu` címen, Kubernetesben, OpenTelemetry monitorozással. A statisztikák alapján stabil növekedést mutat, és több egyetemi és kollégiumi Google-keresésre is a találatok elején jelenik meg.
 
@@ -22,7 +22,7 @@ Keeping track of university news, deadlines, and dormitory events is a common is
 
 StartSCH is built as a monolithic ASP.NET Core application using Blazor, Entity Framework Core, and PostgreSQL or SQLite. Because Blazor's interactive WebAssembly and server render modes have problematic tradeoffs, most apparent on unreliable connections, I evaluate Blazor's advantages and limitations and demonstrate all three of its render modes where each works best: static server-side rendering paired with Lit Web Components and HTMX for public pages requiring optimal performance, interactive server-side rendering for admin pages, and interactive WebAssembly for the personal calendar editor. I also show how ASP.NET's lack of support for browsers' back/forward cache slows down Blazor apps, and present a way to fix it.
 
-Synchronization from external websites is implemented in independently toggleable modules running periodic jobs, while notifications are delivered with efficiency and reliability guaranteed by a custom database-backed background task queue supporting batching and atomic transactions. StartSCH protects against XSS attacks through HTML sanitization, centralizes authorization rules while having the ability to improve performance by inlining them into Entity Framework queries, integrates with AuthSCH and PéK via OpenID Connect, includes a custom RFC 8305 Happy Eyeballs implementation to handle broken IPv6 DNS advertisements, and protects user data by encrypting cached personal calendar data on disk using keys derived from the .ics URL. An important goal of the project is developer experience: new contributors can run a working local instance using a single command, without having to configure any external dependencies.
+Synchronization from external websites is implemented in independently toggleable modules running periodic jobs, while notifications are delivered with efficiency and reliability guaranteed by a custom database-backed background task queue supporting batching and atomic transactions. StartSCH protects against cross-site scripting attacks through HTML sanitization, centralizes authorization rules while having the ability to improve performance by inlining them into Entity Framework queries, integrates with AuthSCH and PéK via OpenID Connect, includes a custom RFC 8305 Happy Eyeballs implementation to handle broken IPv6 DNS advertisements, and protects user data by encrypting cached personal calendar data on disk using keys derived from the .ics URL. An important goal of the project is developer experience: new contributors can run a working local instance using a single command, without having to configure any external dependencies.
 
 StartSCH has been running in production at `start.sch.bme.hu` on Kubernetes with OpenTelemetry monitoring for over a year and a half. Usage statistics show steady growth, with StartSCH ranking among the top results for university- and dormitory-related searches.
 
@@ -37,6 +37,13 @@ The Schönherz Dormitory I currently live in is famous for having a vibrant comm
 After experiencing these, I wanted to build an application that can solve them.
 
 In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to create a website that helps students keep track of all kinds of information live, while giving them the necessary tools to customize it to their needs. It does this by providing a platform for news and events that is able to automatically synchronize content from any website a student might be interested in, organized into sources and categories, with options to receive notifications in the form of email or browser-based notifications.
+
+#figure(
+    image("assets/front_page.png"),
+    caption: [
+        The logged out front page of StartSCH, showing posts from vik.bme.hu.
+    ]
+)
 
 In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the app should fulfill, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
 
@@ -99,7 +106,7 @@ TypeScript is a programming language that extends JavaScript with type annotatio
 
 == Bun
 
-The cutting edge of tooling for the JavaScript ecosystem, one of the fastest JavaScript package managers.
+Bun is a modern JavaScript all-in-one toolkit and one of the fastest JavaScript package managers.
 
 #figure(
   image("assets/bun_install.png"),
@@ -150,7 +157,7 @@ builder.Services
     );
 ```
 
-This setup instruments the whole app, including logs, metrics and traces. At run-time, the only configuration it needs is a `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable containing the URL of an OpenTelemetry Collector instance.
+This setup instruments the whole app, including logs, metrics and traces. At run-time, the only configuration it needs is an `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable containing the URL of an OpenTelemetry Collector instance.
 
 OpenTelemetry requires a number of services to be running in our cluster. These services are responsible for storing the telemetry data and making it available for human consumption. I wanted a comprehensive setup, that can be reused by our other apps.
 
@@ -195,34 +202,39 @@ In this chapter I will give an overview of the architecture of StartSCH, includi
 
 StartSCH is built as a monolithic ASP.NET Core web app, communicating with a number of external services:
 
-#mermaid("
-flowchart TB
-    User[User's Browser]
-    Sources@{ shape: cloud, label: \"Source Websites<br/><i>vik.bme.hu, vik.hk,<br/>etk.bme.hu, ...</i>\" }
-    PeK[PéK<br/><i>pek.sch.bme.hu</i>]
-    AuthSCH[AuthSCH<br/><i>auth.sch.bme.hu</i>]
+#figure(
+    mermaid("
+    flowchart TB
+        User[User's Browser]
+        Sources@{ shape: cloud, label: \"Source Websites<br/><i>vik.bme.hu, vik.hk,<br/>etk.bme.hu, ...</i>\" }
+        PeK[PéK<br/><i>pek.sch.bme.hu</i>]
+        AuthSCH[AuthSCH<br/><i>auth.sch.bme.hu</i>]
 
-    subgraph K8s[Kubernetes Cluster]
-        StartSCH[StartSCH<br/><i>start.sch.bme.hu</i>]
-        DB[(PostgreSQL Database)]
-        OtelCol[OpenTelemetry<br/>Collector]
-        OtelBack@{ shape: procs, label: \"OpenTelemetry<br/>Storage Backends\" }
+        subgraph K8s[Kubernetes Cluster]
+            StartSCH[StartSCH<br/><i>start.sch.bme.hu</i>]
+            DB[(PostgreSQL Database)]
+            OtelCol[OpenTelemetry<br/>Collector]
+            OtelBack@{ shape: procs, label: \"OpenTelemetry<br/>Storage Backends\" }
 
-        StartSCH <--> DB
-        StartSCH -.->|Logs, traces, metrics| OtelCol
-        OtelCol -.->|Logs, traces, metrics| OtelBack
-    end
+            StartSCH <--> DB
+            StartSCH -.->|Logs, traces, metrics| OtelCol
+            OtelCol -.->|Logs, traces, metrics| OtelBack
+        end
 
-    KirMail[Kir-Mail<br/><i>mail.kir-dev.hu</i>]
-    Push@{ shape: cloud, label: \"Push Notification Services:<br/><i>Google FCM,<br/>Apple APNs,<br/>Mozilla Autopush, ...</i>\" }
+        KirMail[Kir-Mail<br/><i>mail.kir-dev.hu</i>]
+        Push@{ shape: cloud, label: \"Push Notification Services:<br/><i>Google FCM,<br/>Apple APNs,<br/>Mozilla Autopush, ...</i>\" }
 
-    User <--> StartSCH
-    Sources <--> StartSCH
-    PeK <-->|User Data| AuthSCH
-    AuthSCH <-->|User Data| StartSCH
-    StartSCH -->|Emails| KirMail
-    StartSCH -->|Push Notifications| Push
-")
+        User <--> StartSCH
+        Sources <--> StartSCH
+        PeK <-->|User Data| AuthSCH
+        AuthSCH <-->|User Data| StartSCH
+        StartSCH -->|Emails| KirMail
+        StartSCH -->|Push Notifications| Push
+    "),
+    caption: [
+        An overview of the architecture of StartSCH, showing the services it interacts with.
+    ]
+)
 
 - Database: StartSCH persists its data using a PostgreSQL database
 - PéK: Profile and Groups system, contains user roles used by StartSCH for authorization
@@ -248,25 +260,30 @@ The following diagram shows the tables, their columns, and relationships in the 
 
 The core model is capable of representing data needed by most use cases I aim to support with StartSCH. It is built up using the following types, with the rest of the data being built around them:
 
-#mermaid("
-%%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
-classDiagram
-    direction LR
-    class Page
-    class Category
-    class Event
-    class Post
-    class Interest
+#figure(
+    mermaid("
+    %%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
+    classDiagram
+        direction LR
+        class Page
+        class Category
+        class Event
+        class Post
+        class Interest
 
-    Page o--> Category
-    Category o--> Event
-    Category o--> Post
-    Category o--> Category
-    Event o--> Event
-    Event o--> Post
-    Interest --> Event
-    Interest --> Category
-", height: 3.5cm)
+        Page o--> Category
+        Category o--> Event
+        Category o--> Post
+        Category o--> Category
+        Event o--> Event
+        Event o--> Post
+        Interest --> Event
+        Interest --> Category
+    ", height: 3.5cm),
+    caption: [
+        The core types of StartSCH.
+    ]
+)
 
 The rules of this model:
 
@@ -281,34 +298,39 @@ The rules of this model:
 
 `Interest` is a general type for anything a user might be interested in. For example a user might want to receive push notifications about Posts published under a certain Category: this is represented by the User subscribing to the corresponding PushWhenPostPublishedInCategory Interest.
 
-#mermaid("
-%%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
-classDiagram
-    direction LR
-    class Interest {
-        <<abstract>>
-    }
-    User --> Interest : subscribes to
-    class EventInterest {
-        <<abstract>>
-    }
-    EventInterest --|> Interest
-    EventInterest --> Event
-    class CategoryInterest {
-        <<abstract>>
-    }
-    CategoryInterest --|> Interest
-    CategoryInterest --> Category
-    ShowEventsInCategory --|> CategoryInterest
-    ShowPostsInCategory --|> CategoryInterest
-    EmailWhenOrderingStartedInCategory --|> CategoryInterest
-    EmailWhenPostPublishedInCategory --|> CategoryInterest
-    PushWhenOrderingStartedInCategory --|> CategoryInterest
-    PushWhenPostPublishedInCategory --|> CategoryInterest
-    ShowPostsForEvent --|> EventInterest
-    EmailWhenPostPublishedForEvent --|> EventInterest
-    PushWhenPostPublishedForEvent --|> EventInterest
-", height: 12cm)
+#figure(
+    mermaid("
+    %%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
+    classDiagram
+        direction LR
+        class Interest {
+            <<abstract>>
+        }
+        User --> Interest : subscribes to
+        class EventInterest {
+            <<abstract>>
+        }
+        EventInterest --|> Interest
+        EventInterest --> Event
+        class CategoryInterest {
+            <<abstract>>
+        }
+        CategoryInterest --|> Interest
+        CategoryInterest --> Category
+        ShowEventsInCategory --|> CategoryInterest
+        ShowPostsInCategory --|> CategoryInterest
+        EmailWhenOrderingStartedInCategory --|> CategoryInterest
+        EmailWhenPostPublishedInCategory --|> CategoryInterest
+        PushWhenOrderingStartedInCategory --|> CategoryInterest
+        PushWhenPostPublishedInCategory --|> CategoryInterest
+        ShowPostsForEvent --|> EventInterest
+        EmailWhenPostPublishedForEvent --|> EventInterest
+        PushWhenPostPublishedForEvent --|> EventInterest
+    ", height: 12cm),
+    caption: [
+        Interest types and the other classes they interact with.
+    ],
+)
 
 = Backend <section-backend>
 
@@ -513,7 +535,9 @@ Using server-rendering on these pages allowed me to write less code without comp
 
 == Interactive WebAssembly Rendering in the Calendar Editor
 
-The personal calendar editor page uses Blazor's interactive WebAssembly rendering mode, where all interactions are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
+The personal calendar editor page, built as my project laboratory, uses Blazor's interactive WebAssembly rendering mode, where all interactions are processed in the user's browser using C\# code running in WebAssembly. While a significant amount of data can be passed to the client through pre-rendering, this mode requires using HTTP APIs to communicate with the server, implemented using ASP.NET Core controller-based web APIs.
+
+This mode allowed me to share the code of the calendar transformations and other components with the server, while also not having to rely on server-side rendering, as that can be slow for mobile use.
 
 == Email Templating using Blazor
 
@@ -662,7 +686,7 @@ AuthSCH exposes a user info endpoint standardized as part of OIDC with a respons
 ASP.NET then calls that endpoint automatically at the end of a sign-in. My only job to get data out of it was to register a handler for the `OnUserInformationReceived` hook exposed by ASP.NET's OIDC integration:
 
 ```cs
-builder.Services.AddOptions<OpenIdConnectOptions>(Constants.AuthSchAuthenticationScheme)
+builder.Services.AddOptions<OpenIdConnectOptions>(/*...*/)
     .PostConfigure(((OpenIdConnectOptions options, IServiceProvider serviceProvider) =>
     {
         options.Events.OnUserInformationReceived = async context =>
@@ -872,9 +896,13 @@ To speed up startup in development, modules other than SCH-Pincér are disabled 
 
 = Summary and Results <section-summary-and-results>
 
-While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs pays for it.
+In this project I have implemented a strong foundation for the application, with the core model, the module and background task features providing a platform for future work. The bfcache and fingerprinting work has made using the site significantly faster and more enjoyable.
 
-StartSCH has been deployed at `start.sch.bme.hu` for the last one and a half years and has seen continuous growth over that time, as evidenced by statistics from the Google Search Console, with a clear peak around the start of the spring semester:
+While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs (Data Transfer Objects) pays for it.
+
+The recent Kir-Dev event for getting people involved in the project, mentioned in @section-sdk, has shown that contributing to StartSCH is absolutely possible with a pull request being merged from each participant.
+
+StartSCH has been deployed at `start.sch.bme.hu` for the last one and a half years and has seen continuous growth over that time, as evidenced by statistics from the Google Search Console, with a clear peak around the start of the fall semester:
 
 #figure(
   image("assets/search_console_clicks_graph.png"),
@@ -962,5 +990,5 @@ Then I confirmed that it should apply the fix and asked it to open a pull reques
     ),
   ),
   aggregated: [1%],
-  justification: [The architecture of StartSCH, the vast majority of its source code, and the substantive technical text of the thesis are my own work. I used generative AI for narrow, well-scoped subtasks: designing and implementing personal calendar cache encryption (Section 7.5.1), creating several Mermaid diagrams, proofreading grammar and phrasing, and preparing technical tooling for typesetting the document.],
+  justification: [The architecture of StartSCH, the vast majority of its source code, and the substantive technical text of the thesis are my own work. I used generative AI for narrow, well-scoped subtasks: designing and implementing personal calendar cache encryption (Section 7.5.1), creating several Mermaid diagrams, proofreading grammar and phrasing.],
 )

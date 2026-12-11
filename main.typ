@@ -16,7 +16,7 @@
   faculty: "Faculty of Electrical Engineering and Informatics",
   department: "Department of Automation and Applied Informatics",
   city: "Budapest",
-  year: "2026",
+  year: "2027",
   declaration-date: "11 December 2026",
   logo: "assets/bme_logo.pdf",
 
