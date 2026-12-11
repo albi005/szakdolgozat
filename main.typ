@@ -23,8 +23,9 @@
   // Approved Task Description downloaded from https://diplomaterv.vik.bme.hu/
   task-description-file: "assets/feladatkiiras.pdf",
 
-  abstract-hu: include "frontmatter/abstract-hu.typ",
-  abstract-en: include "frontmatter/abstract-en.typ",
+  // Abstracts live at the top of `thesis.typ` (unnumbered `= Összefoglaló` and `= Abstract`).
+  abstract-hu: none,
+  abstract-en: none,
 
   // Front-matter page numbering:
   //   false -> continuous Arabic page numbers starting at Összefoglaló (AUT Word convention)

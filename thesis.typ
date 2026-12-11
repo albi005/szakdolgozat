@@ -1,12 +1,15 @@
 #import "@preview/merman:0.7.0": mermaid
 
-#set heading(numbering: "1.")
+#set heading(numbering: none)
+#set text(lang: "hu")
+
+= Összefoglaló
+
+#set text(lang: "en")
 
 = Abstract
 
-
-
-= Összefoglaló
+#set heading(numbering: "1.")
 
 = Introduction
 
@@ -18,7 +21,7 @@ After experiencing these, I wanted to build an application that can solve them.
 
 In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to create a website that helps students keep track of all kinds of information live, while giving them the necessary tools to customize it to their needs. It does this by providing a platform for news and events that is able to automatically synchronize content from any website a student might be interested in, organized into sources and categories, with options to receive notifications in the form of email or browser-based notifications.
 
-In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the apps should complete, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the apps should fulfill, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
 
 = Technology <section-technology>
 
