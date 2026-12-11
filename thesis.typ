@@ -1,4 +1,5 @@
 #import "@preview/merman:0.7.0": mermaid
+#import "template.typ": ai-declaration-section
 
 #set heading(numbering: none)
 #set text(lang: "hu")
@@ -926,9 +927,40 @@ check startsch logs using kubectl (already set up, startsch is in the startsch n
 
 Then I confirmed that it should apply the fix and asked it to open a pull request, which resulted in the issue being fixed in just under 6 minutes from the first prompt to a merged pull request. #footnote[This pull request is not part of this thesis.]
 
-= AI usage // TODO: move to the table
-
-- The personal calendar on-disk cache encryption cryptography was created with the help of LLMs: the design was created with the help of Gemini 3 Pro in Google AI Studio and the implementation was created using DeepSeek V4 using OpenCode.
-- The Happy Eyeballs sequence diagram was created by Gemini 4 Neon running in Antigravity with T3 Code.
-
 #bibliography("references.bib", title: "Bibliography", style: "ieee")
+
+#set heading(numbering: none)
+
+= Appendix
+
+#ai-declaration-section(
+  used: true,
+  entries: (
+    code: (
+      tools: [DeepSeek V4 (OpenCode)],
+      sections: [Section 7.5.1 (`CachedIcsCrypto`)],
+      proportion: [1%],
+      prompt: [Implementing encrypted on-disk caching for personal calendars (`CachedIcsCrypto`) based on the designed cryptographic scheme.],
+    ),
+    ideas: (
+      tools: [Gemini 3 Pro (Google AI Studio)],
+      sections: [Section 7.5.1],
+      proportion: [3%],
+      prompt: [Designing a way to cache sensitive data on disk. The design work was a 50-50 split between me and the AI.],
+    ),
+    text: (
+      tools: [Gemini 4 Neon (Antigravity / T3 Code)],
+      sections: [Összefoglaló, Abstract, Chapter 5 and 7 introductions],
+      proportion: [2%],
+      prompt: [Grammar and phrasing proofreading of the self-written Hungarian and English abstracts, and suggesting brief one-sentence chapter introductions.],
+    ),
+    images: (
+      tools: [Gemini 4 Neon (Antigravity / T3 Code)],
+      sections: [Sections 4.1, 4.2, 4.3, 7.4],
+      proportion: [40%],
+      prompt: [Writing a starting verion of the Mermaid source code for the system architecture diagram and the RFC 8305 Happy Eyeballs sequence diagram, as well as adjusting fonts in existing class diagrams and the database schema SVG.],
+    ),
+  ),
+  aggregated: [1%],
+  justification: [The architecture of StartSCH, the vast majority of its source code, and the substantive technical text of the thesis are my own work. I used generative AI for narrow, well-scoped subtasks: designing and implementing personal calendar cache encryption (Section 7.5.1), creating several Mermaid diagrams, proofreading grammar and phrasing, and preparing technical tooling for typesetting the document.],
+)

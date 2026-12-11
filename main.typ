@@ -41,30 +41,8 @@
   bibliography-file: none,
   bibliography-title: "Bibliography",
 
-  // Mandatory BME VIK Generative AI Declaration (Appendix).
-  // Set `used: true` or `used: false` and fill in the relevant rows before submission.
-  show-ai-declaration: true,
-  ai-declaration: (
-    used: none, // Set to `true` or `false` before submission
-    entries: (
-      // Example:
-      // ideas: (
-      //   tools: [Gemini 3 Pro (Google AI Studio)],
-      //   sections: [Section 7.5.1],
-      //   proportion: [\~X%],
-      //   prompt: [Brief summary of the prompt.],
-      // ),
-      // code: (
-      //   tools: [DeepSeek V4 (OpenCode)],
-      //   sections: [Section 7.5.1],
-      //   proportion: [\~X%],
-      //   prompt: [Brief summary of the prompt.],
-      // ),
-      :
-    ),
-    aggregated: [],
-    justification: [],
-  ),
+  // Appendix & mandatory BME VIK Generative AI Declaration live at the end of `thesis.typ`.
+  show-ai-declaration: false,
 )
 
 #include "thesis.typ"

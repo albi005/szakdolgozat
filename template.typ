@@ -44,12 +44,13 @@
   (key: "other", label: [Other (please specify)]),
 )
 
-#let _ai-declaration-section(ai-declaration) = {
-  let used = ai-declaration.at("used", default: none)
-  let raw-entries = ai-declaration.at("entries", default: (:))
-  let entries = if type(raw-entries) == dictionary { raw-entries } else { (:) }
-  let aggregated = ai-declaration.at("aggregated", default: [])
-  let justification = ai-declaration.at("justification", default: [])
+#let ai-declaration-section(
+  used: none,
+  entries: (:),
+  aggregated: [],
+  justification: [],
+) = {
+  let entries = if type(entries) == dictionary { entries } else { (:) }
 
   set text(lang: "en")
   set par(first-line-indent: 0pt, leading: 0.75em, spacing: 0.9em)
@@ -87,8 +88,9 @@
   }
 
   block(width: 100%)[
-    #set text(size: 9.5pt)
-    #set par(leading: 0.55em, justify: false, first-line-indent: 0pt)
+    #show table.cell: set text(size: 9.5pt)
+    #show table.cell: set par(leading: 0.55em, justify: false, first-line-indent: 0pt)
+    #set table.cell(breakable: false)
     #table(
       columns: (28%, 24%, 25%, 23%),
       inset: (x: 5pt, y: 5pt),
@@ -576,7 +578,12 @@
     set text(lang: "en")
     heading(level: 1, numbering: none, outlined: true)[Appendix]
     if show-ai-declaration {
-      _ai-declaration-section(ai-declaration)
+      ai-declaration-section(
+        used: ai-declaration.at("used", default: none),
+        entries: ai-declaration.at("entries", default: (:)),
+        aggregated: ai-declaration.at("aggregated", default: []),
+        justification: ai-declaration.at("justification", default: []),
+      )
     }
     if extra-appendix != none {
       pagebreak(weak: true)
