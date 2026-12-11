@@ -2,13 +2,23 @@
 
 #set heading(numbering: "1.")
 
+= Abstract
+
+
+
+= Összefoglaló
+
 = Introduction
-== Problem
-As a university student, a common problem I face is keeping up with all the news around the university and keeping track of the numerous events available to me.
 
-In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to improve on these issues.
+Keeping up with the myriad of information ... to them is one of the hardest parts of a university student's life: information about university responsibilities, the various opportunities, and general news can become daunting and nearly impossible, as these are scattered across different websites, emails, and apps, and without a way to let the student decide on what they are interested in and when they want to be notified.
 
-In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-backend I will explain how the server works, in @section-frontend I will showcase how the app is presented to the user, in @section-dx // TODO: finish intro
+The Schönherz Dormitory I currently live in is famous for having a vibrant community with numerous interesting events happening throughout the semester, but with no simple way to keep track of them.
+
+After experiencing these, I wanted to build an application that can solve them.
+
+In this thesis I will showcase StartSCH, a project I have been working on for the last 2 years, that aims to create a website that helps students keep track of all kinds of information live, while giving them the necessary tools to customize it to their needs. It does this by providing a platform for news and events that is able to automatically synchronize content from any website a student might be interested in, organized into sources and categories, with options to receive notifications in the form of email or browser-based notifications.
+
+In @section-technology I will give a brief overview of each of the languages, frameworks and other software used by the project, in @section-specification I will specify the requirements the apps should complete, in @section-architecture I will give an overview of the app's architecture and its model, intended to represent the above information types, in @section-backend I will explain the features implemented by the server to synchronize data from other sites and to ensure reliable notification delivery, in @section-frontend I will showcase how the app is presented to the user with a focus on Blazor's features and user experience, in @section-security-and-reliability I will talk about the steps I took to ensure the app is secure and reliable even in unexpected scenarios, in @section-dx I will show how I made contributing to the project a breeze, and in @section-summary-and-results I will summarize the results of the project and my experience building it.
 
 = Technology <section-technology>
 
@@ -146,6 +156,31 @@ While Kubernetes was designed to accommodate micro-services like these, it doesn
 == Nix package manager
 
 The Nix package manager @nixos is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` @nix-shell feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
+
+= Specification <section-specification>
+
+This chapter summarizes the functional and non-functional requirements that StartSCH is supposed to fulfill.
+
+== Functional Requirements
+
+StartSCH aggregates university and dormitory news and events into a single web application and lets students customize how they follow them. It distinguishes between three main user roles:
+
+- *Guest:* Can browse the public content of the app: posts and events, organized under groups/organizations and categories.
+- *Authenticated user:* Logs in using their AuthSCH account and can subscribe to receive email and push notifications.
+- *Group/organization administrator:* Authenticated users who hold a privileged role in PéK for a given group can create, edit, and delete posts and events for that organization.
+
+The application provides the following core functionality:
+
+- Synchronizes content from a number of external websites (for example: vik.bme.hu, etk.bme.hu, vik.hk, CMSch instances, schpincer.sch.bme.hu, body.sch.bme.hu) into its database.
+- Browsing and filtering: Presents posts and events in a unified feed and an explore view organized by pages and categories, supporting infinite scrolling.
+- Customizable notifications: Lets users subscribe to specific organizations or categories and sends notifications about new posts through email or browser-based notifications.
+- Administration: Provides admin pages with a Markdown editor and live preview so student organizations can publish their own posts and events directly on StartSCH.
+
+== Non-Functional Requirements
+
+- Performance: Public pages must load quickly and remain responsive even on low-end mobile devices or unreliable connections and should allow instant back/forward navigation.
+- Security: Untrusted HTML and Markdown content must be sanitized against XSS, authorization should be based on PéK titles, and sensitive personal data must not be stored unencrypted on disk.
+- Developer experience: New contributors must be able to run a local instance with minimal setup, without configuring an external database, OIDC credentials, or notification services.
 
 = Architecture <section-architecture>
 
@@ -820,7 +855,7 @@ While the database and identity provider credential setup took the most effort t
 
 To speed up startup in development, modules other than SCH-Pincér are disabled by default. Additionally this helps with the quick restarts common in development putting needless load on external services StartSCH interacts with. The reason Pincér is the only enabled module is that it has an explicit, optimized endpoint for synchronizing with StartSCH and it's also owned by us, so we can guarantee that frequent synchronization attempts don't cause issues. Having a module enabled can be used instead of seeding the database with test data.
 
-= Summary and Results
+= Summary and Results <section-summary-and-results>
 
 While Blazor certainly has quirks and very specific syntax for edge-cases (such as `@bind`), type-safety, editor support, and not having to write DTOs pays for it.
 
