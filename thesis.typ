@@ -101,6 +101,8 @@ Taking inspiration from more classic websites, StartSCH uses JavaScript (JS) for
 
 While JavaScript has seen significant investments in capabilities in recent years, one area it falls behind out of the box is type-safety. Nowadays the industry standard for adding type-safety to JS is the TypeScript (TS) language developed by Microsoft. TS is a superset of JS, adding a type-system and type-annotations to the language, which in turn can be used to type-check the code, surfacing any errors caused by wrong type usage, before the transpiled JS code ever runs in a user's browser.
 
+== Kubernetes
+== OpenTelemetry
 
 // TODO: split into Tech/Kubernetes and move the rest to a Deployment chapter
 == Production Deployment: Kubernetes
@@ -146,12 +148,67 @@ While Kubernetes was designed to accommodate micro-services like these, it doesn
 The Nix package manager @nixos is an advanced Linux package manager allowing absolute control over which packages are installed. I used its `nix-shell` @nix-shell feature to create temporary shells with only certain .NET SDK versions available when validating issues with setting up the .NET SDK in @section-sdk.
 
 = Architecture <section-architecture>
-= Model <section-model>
 
-The core entity types of StartSCH are Events, Posts, Categories, Pages and Interests:
+In this chapter I will give an overview of the architecture of StartSCH, including the services it communicates with and its data model.
+
+== System Architecture
+
+StartSCH is built as a monolithic ASP.NET Core web app, communicating with a number of external services:
 
 #mermaid("
+flowchart TB
+    User[User's Browser]
+    Sources@{ shape: cloud, label: \"Source Websites<br/><i>vik.bme.hu, vik.hk,<br/>etk.bme.hu, ...</i>\" }
+    PeK[PéK<br/><i>pek.sch.bme.hu</i>]
+    AuthSCH[AuthSCH<br/><i>auth.sch.bme.hu</i>]
+
+    subgraph K8s[Kubernetes Cluster]
+        StartSCH[StartSCH<br/><i>start.sch.bme.hu</i>]
+        DB[(PostgreSQL Database)]
+        OtelCol[OpenTelemetry<br/>Collector]
+        OtelBack@{ shape: procs, label: \"OpenTelemetry<br/>Storage Backends\" }
+
+        StartSCH <--> DB
+        StartSCH -.->|Logs, traces, metrics| OtelCol
+        OtelCol -.->|Logs, traces, metrics| OtelBack
+    end
+
+    KirMail[Kir-Mail<br/><i>mail.kir-dev.hu</i>]
+    Push@{ shape: cloud, label: \"Push Notification Services:<br/><i>Google FCM,<br/>Apple APNs,<br/>Mozilla Autopush, ...</i>\" }
+
+    User <--> StartSCH
+    Sources <--> StartSCH
+    PeK <-->|User Data| AuthSCH
+    AuthSCH <-->|User Data| StartSCH
+    StartSCH -->|Emails| KirMail
+    StartSCH -->|Push Notifications| Push
+")
+
+- Database: StartSCH persists its data using a PostgreSQL database
+- PéK: Profile and Groups system, contains user roles used by StartSCH for authorization
+- AuthSCH: OpenID connect identity provider used for user authentication. Syncs user data from PéK and returns it on successful sign-in.
+- Source Websites: StartSCH syncs its data from these
+- Kir-Mail: email provider with a JSON-based HTTP API
+- OpenTelemetry: StartSCH sends its logs, traces, and metrics to an OpenTelemetry Collector, which in turn relays it to an appropriate storage backend
+- Push Notification Services: provided by browser vendors, used to send Web Push notifications
+- Kubernetes Cluster: services hosted in the same Kubernetes cluster
+
+== Data Model <section-model>
+
+This section contains an overview of the model used by StartSCH to represent its data, starting with the core model.
+
+The following diagram shows the tables, their columns, and relationships in the database:
+
+#image("assets/db.svg")
+
+=== Core Model
+
+The core model is capable of representing data needed by most use cases I aim to support with StartSCH. It is built up using the following types, with the rest of the data being built around them:
+
+#mermaid("
+%%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
 classDiagram
+    direction LR
     class Page
     class Category
     class Event
@@ -166,26 +223,25 @@ classDiagram
     Event o--> Post
     Interest --> Event
     Interest --> Category
-")
+", height: 3.5cm)
 
-Events represent real-life events. Posts represent a piece of news, replacing emails. Pages represent organizations publishing content.
+The rules of this model:
 
-Events can contain other Events. For example, the Schönherz Cup could be a top-level Event, its themed days could be second-level Events and everything else becomes a third-level Event. This way, Users only interested in a single day of the cup can follow only that single day and receive updates only for it.
-
-Posts can either be stand-alone or be attached to an Event. These attachments show up on the Post and can be used to promote a given Event or publish updates about it.
-
-Events and Posts (together referred to as _Articles_) are owned by Pages. Pages can organize Articles into Categories. All Categories have a single Page they belong to.
-
-Collaborations between Pages can be represented by assigning Categories from different Pages to a single Article.
-
-As Pages do not directly contain Articles, all Pages must contain an unnamed Category representing the Page itself. This Category is assigned to Articles that do not belong to any Category.
+- Events represent real-life events. Posts represent a piece of news. Pages represent organizations publishing content.
+- Events can contain other Events. Example: the Schönherz Cup could be a top-level Event, its themed days could be second-level Events, and everything else becomes a third-level Event. This way, Users only interested in a single day of the cup can subscribe to just the Event containing the sub-Events for that day.
+- Posts can either be stand-alone or be attached to an Event. When attached to an Event, a Post represents updates regarding that Event.
+- Events and Posts (together referred to as _Articles_) are owned by Pages. Pages can organize Articles into Categories. All Categories have a single Page they belong to.
+- Collaborations between Pages can be represented by assigning Categories from different Pages to a single Article.
+- As Pages do not directly contain Articles, all Pages must contain an unnamed Category representing the Page itself. This Category must be assigned to Articles that do not belong to any Category.
 
 == Interests
 
-`Interest` is a general type for anything a user might be interested in. For example a user might want to receive push notifications or emails about Posts published under a given Event or a given Category.
+`Interest` is a general type for anything a user might be interested in. For example a user might want to receive push notifications about Posts published under a certain Category: this is represented by the User subscribing to the corresponding PushWhenPostPublishedInCategory Interest.
 
 #mermaid("
+%%{init: {'class': {'hideEmptyMembersBox': true}, 'themeVariables': {'fontFamily': 'Roboto', 'fontSize': '13px'}}}%%
 classDiagram
+    direction LR
     class Interest {
         <<abstract>>
     }
@@ -202,10 +258,14 @@ classDiagram
     CategoryInterest --> Category
     ShowEventsInCategory --|> CategoryInterest
     ShowPostsInCategory --|> CategoryInterest
+    EmailWhenOrderingStartedInCategory --|> CategoryInterest
+    EmailWhenPostPublishedInCategory --|> CategoryInterest
+    PushWhenOrderingStartedInCategory --|> CategoryInterest
+    PushWhenPostPublishedInCategory --|> CategoryInterest
     ShowPostsForEvent --|> EventInterest
-")
-
-Users can subscribe to interests.
+    EmailWhenPostPublishedForEvent --|> EventInterest
+    PushWhenPostPublishedForEvent --|> EventInterest
+", height: 12cm)
 
 = Backend <section-backend>
 
